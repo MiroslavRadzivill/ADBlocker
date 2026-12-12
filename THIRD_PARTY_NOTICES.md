@@ -17,8 +17,8 @@ preserved with the source.
   `vendor/`. This includes the MPL-2.0 adblock engine and the license files
   for `ring` and its BoringSSL and ISC portions.
 - `abd-engine/resources/psl/rules.txt` is the [Public Suffix List][psl]
-  as [psl 2.1.274][psl-crate] carries it in `data/rules.txt`, SHA-256
-  `dcdd758778ae6f33fc73bd485b6235444161d84ad299344400fd1b103cf4d512`.
+  as [psl 2.1.277][psl-crate] carries it in `data/rules.txt`, SHA-256
+  `7a80cbbe99ac503f9fd231b34249de9206a53a380760deb18d4c83cb25f96c38`.
   The list is under the [Mozilla Public License 2.0][mpl], whose text is
   in `licenses/MPL-2.0.txt`. Run `scripts/update-psl.sh` when the `psl`
   version in `Cargo.lock` changes.
@@ -69,7 +69,7 @@ preserved with the source.
 [aya-mit]: licenses/aya-template-MIT.txt
 [libsu]: https://github.com/topjohnwu/libsu/tree/6.0.0
 [psl]: https://publicsuffix.org/
-[psl-crate]: https://github.com/addr-rs/psl/blob/v2.1.274/data/rules.txt
+[psl-crate]: https://github.com/addr-rs/psl/blob/v2.1.277/data/rules.txt
 [mpl]: licenses/MPL-2.0.txt
 [graphics-path]: https://android.googlesource.com/platform/frameworks/support/+/1c44f0be720ff16cd30357ad2375239bf97a1da8/graphics/graphics-path/
 [datastore-core]: https://android.googlesource.com/platform/frameworks/support/+/de4cda56f812357e582b3e1aa32bc737636614a2/datastore/datastore-core/

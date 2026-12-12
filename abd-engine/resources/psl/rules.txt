@@ -9,6 +9,7 @@ drr.ac
 sch.ac
 feedback.ac
 forms.ac
+zz.ac
 ad
 ae
 ac.ae
@@ -1625,6 +1626,7 @@ myasustor.com
 *.shared.atlassian-3p-us-gov-mod.com
 *.atlassian-isolated-3p.com
 *.shared.atlassian-isolated-3p.com
+frame.awenusercontent.com
 balena-devices.com
 bigscoots-staging.com
 boutir.com
@@ -2858,6 +2860,7 @@ cdn.bubble.io
 bubbleapps.io
 cleverapps.io
 cloudbeesusercontent.io
+ctfd.io
 dyndns.dappnode.io
 darklang.io
 definima.io
@@ -5610,6 +5613,7 @@ myds.me
 synology.me
 xwx.me
 site.transip.me
+usercontent.me
 nohost.me
 mg
 co.mg
@@ -7498,6 +7502,7 @@ asso.re
 com.re
 netlib.re
 can.re
+var.re
 ro
 arts.ro
 com.ro
@@ -8080,6 +8085,7 @@ nimsite.uk
 no-ip.co.uk
 *.oraclegovcloudapps.uk
 myspreadshop.co.uk
+wwxx.uk
 affinitylottery.org.uk
 raffleentry.org.uk
 weeklylottery.org.uk
@@ -8509,6 +8515,7 @@ cloud66.ws
 dyndns.ws
 mypets.ws
 yt
+int.yt
 org.yt
 امارات
 հայ
@@ -8692,6 +8699,8 @@ aol
 apartments
 app
 abasthan.app
+getadri.app
+agent37.app
 agilevibes.app
 aiven.app
 aiwebinfra.app
@@ -8709,6 +8718,7 @@ wnext.app
 codepen.app
 csb.app
 preview.csb.app
+codigate.app
 convex.app
 corespeed.app
 crbts.app
@@ -8729,6 +8739,7 @@ foundable.app
 e2b.app
 framer.app
 frmr.app
+thefusebase.app
 gadget.app
 fastedge.app
 github.app
@@ -9081,6 +9092,7 @@ broker
 brother
 brussels
 build
+frmr.build
 shiptoday.build
 v0.build
 windsurf.build
@@ -9154,6 +9166,8 @@ cloud
 antagonist.cloud
 *.begetcdn.cloud
 convex.cloud
+ap-southeast-2.convex.cloud
+ca-central-1.convex.cloud
 eu-west-1.convex.cloud
 us-east-1.convex.cloud
 dnshome.cloud
@@ -9333,6 +9347,7 @@ bss.design
 dev
 abyme.dev
 myaddr.dev
+onamp.dev
 panel.dev
 bearblog.dev
 brave.dev
@@ -9362,6 +9377,12 @@ botdash.dev
 *.inbrowser.dev
 is-a-good.dev
 iserv.dev
+lancert.dev
+smithbox.dev
+apac.smithbox.dev
+aws.smithbox.dev
+azure.smithbox.dev
+eu.smithbox.dev
 runcontainers.dev
 *.user.localcert.dev
 loginline.dev
@@ -9404,6 +9425,7 @@ reliantpreview.dev
 *.wd.crm.dev
 *.we.crm.dev
 *.wf.crm.dev
+shipo.dev
 erp.dev
 web.erp.dev
 threadedstack.dev
@@ -9762,6 +9784,7 @@ canva.link
 cyon.link
 joinmc.link
 faable.link
+frmr.link
 *.dweb.link
 *.inbrowser.link
 keenetic.link
@@ -9949,6 +9972,7 @@ ginta.page
 heyflow.page
 linkyhost.page
 mymagic.page
+mydoo.page
 nanou.page
 prvcy.page
 omgs.page
@@ -9957,6 +9981,7 @@ rocky.page
 solidres.page
 statichost.page
 suddn.page
+unrent.page
 vibekit.page
 pdns.page
 plesk.page
@@ -10074,13 +10099,17 @@ ruhr
 run
 *.appwrite.run
 canva.run
+hosting.agentlab.run
 ferrite.run
+frmr.run
 cloud.run
 development.run
 ravendb.run
 liara.run
 iran.liara.run
 lovable.run
+apps.mistral.run
+cloud.mistral.run
 needle.run
 *.build.run
 *.code.run
@@ -10174,6 +10203,8 @@ my.canva.site
 ceero.site
 *.cloudera.site
 convex.site
+ap-southeast-2.convex.site
+ca-central-1.convex.site
 eu-west-1.convex.site
 us-east-1.convex.site
 cyon.site
