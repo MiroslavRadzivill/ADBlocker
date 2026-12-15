@@ -36,6 +36,7 @@ for s in module/*.sh scripts/*.sh scripts/check/*.sh scripts/check/http3/*.sh; d
 sh scripts/check-module-uninstall.sh
 sh scripts/check-module-boot.sh
 sh scripts/check-module-direct.sh
+python3 -B -m unittest discover -s .github/scripts  # Python 3.11 or later
 if command -v actionlint >/dev/null; then actionlint; fi
 ./scripts/build.sh --locked
 cd android
@@ -287,3 +288,8 @@ It reads `SIGNING_KEYSTORE_BASE64`, `SIGNING_STORE_PASSWORD`,
 `SIGNING_KEY_ALIAS`, and `SIGNING_KEY_PASSWORD` from repository secrets.
 Set the first secret to the base64-encoded keystore. Ordinary CI builds
 use a debug certificate so contributors can install and test them.
+
+After each stable release, **Sync LSPosed** copies the signed APK and store
+changelog to the [module repository](https://github.com/Xposed-Modules-Repo/li.mercury.adblocker).
+Set `LSPOSED_RELEASE_TOKEN` to a dedicated token that can publish releases there.
+To retry, run **Sync LSPosed** from `main` with the original tag.
