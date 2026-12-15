@@ -262,6 +262,7 @@ internal class RootModuleRepository(
 
     override suspend fun installBundled(): Boolean {
         val result = rootShell.run(installCommand(context.applicationInfo.sourceDir), label = "module install", timeoutSeconds = INSTALL_TIMEOUT_SECONDS)
+        checkStartup(result.code)
         if (!result.isSuccess) throw AbdException.CommandFailed(installerMessage(result.output))
         // The installer leaves the module in use: one that is not this
         // app's now was not installed.
@@ -332,10 +333,16 @@ internal class RootModuleRepository(
             "$LOCATE; if [ -f $script ]; then sh $script </dev/null >/dev/null 2>&1; else echo 'service.sh not found'; false; fi",
             label = "daemon start",
         )
+        checkStartup(result.code)
         if (!result.isSuccess) throw AbdException.CommandFailed(result.output)
         if (awaitRunning(abd)) return true
         if (disabledOrRemoved()) return false
         throw AbdException.TimedOut()
+    }
+
+    // stop.sh also runs before the installer replaces an existing module.
+    private fun checkStartup(code: Int) {
+        if (code in 30..32) throw AbdException.RootStartFailed()
     }
 
     override suspend fun turnOnAgain(): Boolean {
