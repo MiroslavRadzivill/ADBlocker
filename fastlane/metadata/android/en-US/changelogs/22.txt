@@ -1,0 +1,1 @@
+Fixes root mode startup on devices without a /system/bin/timeout link by using Toybox directly and retrying busy firewall cleanup, and shows a clearer error if root mode cannot start. Signed releases are now also published to the LSPosed module repository. This release also updates dependencies, refreshes the Baseline Profile and updates the bundled Public Suffix List.
