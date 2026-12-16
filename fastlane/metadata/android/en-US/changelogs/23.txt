@@ -1,0 +1,1 @@
+Fixes a bug that could prevent root mode from starting after a reboot. Tapping Start more than once no longer interrupts startup. If the service fails to start, the app explains how to retry and export logs.
