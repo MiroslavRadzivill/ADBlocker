@@ -1,0 +1,1 @@
+Improves cold-start HTTPS filtering in root mode by watching all Android cgroup roots and coordinating certificate store mounts per app in the background. Exported logs now also report why a previous process could not be stopped when startup fails, and release builds tighten R8 shrinking for the LSPosed hook and engine.
