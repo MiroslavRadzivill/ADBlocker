@@ -49,6 +49,33 @@ fn single(tools: &mut dyn Tools, tool: &str, action: &[&str]) -> anyhow::Result<
     }
 }
 
+/// `iptables-restore` / `ip6tables-restore` rejected the rule set (exit status
+/// 1 or 2), for example when the kernel or iptables binary does not support
+/// `-m bpf`. Lock contention (4), timeouts (124), and signal kills (>= 128)
+/// remain retryable.
+#[derive(Debug)]
+pub(crate) struct RestoreRejected {
+    restore: &'static str,
+    code: i32,
+}
+
+impl std::fmt::Display for RestoreRejected {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{} failed ({})", self.restore, self.code)
+    }
+}
+
+impl std::error::Error for RestoreRejected {}
+
+/// Returns whether `err` indicates that `xt_bpf` cannot be used (either
+/// `iptables-restore` rejected the ruleset or the kernel permanently rejected
+/// a BPF map write) and capture should fall back to `xt_owner`.
+pub(crate) fn is_bpf_rejected(err: &anyhow::Error) -> bool {
+    err.chain()
+        .any(|cause| cause.downcast_ref::<RestoreRejected>().is_some())
+        || crate::xtbpf::is_permanent_error(err)
+}
+
 /// Writes the chains of `text` in one restore, then links each of
 /// `jumps` that is not there yet, in order.
 pub(crate) fn install_chains(
@@ -61,7 +88,18 @@ pub(crate) fn install_chains(
     let tool = family.tool();
     let restore = family.restore();
     let code = tools.run(restore, &["--noflush", "-w", LOCK_WAIT], text)?;
-    anyhow::ensure!(code == 0, "{restore} failed ({code})");
+    match code {
+        0 => {}
+        4 => {
+            return Err(std::io::Error::new(
+                std::io::ErrorKind::WouldBlock,
+                format!("{restore} resource unavailable (4)"),
+            )
+            .into());
+        }
+        1 | 2 => return Err(RestoreRejected { restore, code }.into()),
+        _ => anyhow::bail!("{restore} failed ({code})"),
+    }
     if !linked {
         for jump in jumps {
             match jump.run(tools, tool, "-C")? {
