@@ -29,6 +29,8 @@ use crate::rewrite::RewritePlan;
 use crate::stealth::{self, StealthPlan};
 use crate::tls::Tls;
 
+mod doh;
+mod doh_json;
 mod forward;
 mod judgement;
 mod response;
@@ -36,7 +38,7 @@ mod target;
 mod transform;
 
 pub(super) use forward::finish_tunnel;
-use forward::send;
+use forward::{ForwardPlan, send};
 use judgement::{MatchedRequest, RequestMetadata, kind, told_page};
 pub use judgement::{RequestDecision, RequestKind, evaluate_request};
 use response::empty;
@@ -104,12 +106,12 @@ pub(super) async fn serve<'a>(
     ) {
         return Ok(response);
     }
-    let filtered = filtered.filter(|_| url_filtering);
-    let told = filtered
+    let url_filtered = filtered.filter(|_| url_filtering);
+    let told = url_filtered
         .and_then(|_| told_page(&req))
         .map(|(value, page)| (value.clone(), page));
     let method = req.method().clone();
-    let mut matched = filtered.map(|(url, host)| MatchedRequest {
+    let mut matched = url_filtered.map(|(url, host)| MatchedRequest {
         shared,
         filters: &for_app,
         url: Cow::Borrowed(url),
@@ -129,16 +131,12 @@ pub(super) async fn serve<'a>(
     let url = judged
         .as_ref()
         .map_or(fallback, |(request, _)| request.url.as_ref());
-    send(
-        shared,
-        &filters,
-        req,
-        kind,
-        url,
-        (judged, rewrite),
-        upstream,
-    )
-    .await
+    let plan = ForwardPlan {
+        judged,
+        rewrite,
+        doh_eligible: shared.https.is_some() && filtered.is_some(),
+    };
+    send(shared, &filters, req, kind, url, plan, upstream).await
 }
 
 #[expect(
