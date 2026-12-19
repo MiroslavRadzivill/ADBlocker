@@ -1,0 +1,1 @@
+Filters DNS-over-HTTPS queries in place inside decrypted connections and uses xt_bpf maps for faster root-mode traffic and DNS capture. Improves filter subscription management, HTTPS exclusion inspection, and per-app activity filtering. Pausing and resuming now respond immediately, with an updated Russian translation and Public Suffix List.
