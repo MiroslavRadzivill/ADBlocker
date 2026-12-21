@@ -28,6 +28,7 @@ mod dns;
 mod https_exclusion;
 mod lists;
 mod pause;
+mod preset;
 mod proxy;
 mod query;
 mod render;
@@ -224,6 +225,7 @@ pub(crate) fn run_with_defaults(
         ["dns", ..] => dns::run,
         ["proxy", ..] => proxy::run,
         ["https-exclusion", ..] => https_exclusion::run,
+        ["preset", ..] => preset::run,
         ["list" | "lists", ..] => lists::run,
         ["rules", ..] => rules::run,
         ["temporary", "--json"] => {
