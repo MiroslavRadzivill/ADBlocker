@@ -57,6 +57,19 @@
       "defaultRegions": ["CN", "HK", "MO", "TW"]
     },
     {
+      "id": "adguard_russian",
+      "trustedResponseRules": true,
+      "trustedScriptlets": true,
+      "trustedScripts": true,
+      "url": "https://filters.adtidy.org/android/filters/1.txt",
+      "title": "AdGuard Russian",
+      "descriptions": {"en": "Ads on Russian-language sites and apps", "zh": "俄语网站和应用中的广告", "ru": "Реклама на русскоязычных сайтах и в приложениях"},
+      "category": "Regional",
+      "offerInSetup": true,
+      "defaultLanguages": ["ru", "be", "uk"],
+      "defaultRegions": ["RU", "BY", "UA", "KZ"]
+    },
+    {
       "id": "adguard_base",
       "trustedResponseRules": true,
       "trustedScriptlets": true,
