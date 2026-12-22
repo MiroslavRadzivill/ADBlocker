@@ -1,8 +1,18 @@
 # ADBlocker
 
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/MiroslavRadzivill/ADBlocker?label=Fork%20Release)](https://github.com/MiroslavRadzivill/ADBlocker/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/MiroslavRadzivill/ADBlocker/total?label=Downloads)](https://github.com/MiroslavRadzivill/ADBlocker/releases/latest)
 
 English | [简体中文](README.zh-CN.md) | [Русский](README.ru.md)
+
+> **Fork (`MiroslavRadzivill/ADBlocker`) — [Download latest release](https://github.com/MiroslavRadzivill/ADBlocker/releases/latest)**
+>
+> Based on [lihenggui/ADBlocker](https://github.com/lihenggui/ADBlocker) (`0.1.24`), focused on universal performance, diagnostics, and Russian filter coverage without forcing anything on:
+> - **Lists & RU:** AdGuard Russian, RU AdList, Social Media & URL Tracking (30 lists, Russian descriptions).
+> - **Speed & battery:** gzip/brotli downloads, streaming atomic rule cache, zero-alloc verdict cache, DoT/DoH TTL & NXDOMAIN cache with request coalescing, parallel home screen loading.
+> - **Diagnostics & control:** `"It broke"` bisection assistant (`abd bisect`), `abd doctor`, redacted `abd report`, honest daemon status with RAM/CPU usage, Light / Balanced / Strict presets, per-app **Allow QUIC** (IPv4 + IPv6 fixed).
+> - **Signing:** signed with the fork key (`SHA-256: B9:8B:CA:C7:0D:05:E9:82:2A:70:6C:52:35:C6:1B:3E:19:CF:38:98:CA:65:04:CD:55:6D:4B:F3:08:5E:A1:03`). Uninstall upstream before first install.
 
 ADBlocker blocks ads and trackers in Android apps using standard browser filter
 lists such as EasyList, uBlock Origin, and AdGuard. One Rust filtering engine
