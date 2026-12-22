@@ -192,6 +192,7 @@ impl Filters {
         let requests = read_requests(&mut engine, meta.has_redirects, &scripts)?;
         Some(Self {
             generation: Some(key),
+            verdicts: Default::default(),
             copies: None,
             requests,
             parameters: engine("remove-params")?,
@@ -298,21 +299,19 @@ impl Filters {
         let write = || -> std::io::Result<()> {
             std::fs::create_dir_all(cache)?;
             let exceptions = &self.page_exceptions;
-            let compiled: Vec<_> = self.compiled_files().collect();
-            let total: usize = compiled
-                .iter()
-                .filter_map(|(_, data)| data.as_ref())
-                .map(Vec::len)
-                .sum();
-            if total > MAX_COMPILED {
-                return Ok(());
-            }
             let _lock = files::lock(&cache.join("key"))?;
             // The key last, and removed first: it says the compiled files
-            // are whole and belong together.
+            // are whole and belong together. Each part is written and
+            // dropped before the next is serialized, so the peak is one
+            // part, not every engine at once.
             files::remove_if_present(&cache.join("key"))?;
-            for (name, data) in compiled {
+            let mut total = 0usize;
+            for (name, data) in self.compiled_files() {
                 if let Some(data) = data {
+                    total = total.saturating_add(data.len());
+                    if total > MAX_COMPILED {
+                        return Ok(());
+                    }
                     std::fs::write(cache.join(name), data)?;
                 } else {
                     files::remove_if_present(&cache.join(name))?;
