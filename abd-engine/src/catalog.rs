@@ -208,6 +208,17 @@ mod tests {
                 assert!(!entry["defaultLanguages"].as_array().unwrap().is_empty());
                 assert!(!entry["defaultRegions"].as_array().unwrap().is_empty());
             }
+            // The app shows a description in the user's language, falling
+            // back to English: every list needs both, Russian included,
+            // since the interface is fully localized into it.
+            for language in ["en", "ru"] {
+                let text = entry["descriptions"][language].as_str().unwrap_or("");
+                assert!(
+                    !text.trim().is_empty(),
+                    "{}: no {language} description",
+                    entry["id"]
+                );
+            }
         }
         for entry in data.lists {
             for language in entry.default_languages {
