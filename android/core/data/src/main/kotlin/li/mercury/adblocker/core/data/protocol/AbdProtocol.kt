@@ -46,12 +46,14 @@ import li.mercury.adblocker.core.model.DnsMode
 import li.mercury.adblocker.core.model.DnsObservation
 import li.mercury.adblocker.core.model.DnsOutcome
 import li.mercury.adblocker.core.model.DnsTransport
+import li.mercury.adblocker.core.model.DoctorCheck
 import li.mercury.adblocker.core.model.FilterLevel
 import li.mercury.adblocker.core.model.FilterList
 import li.mercury.adblocker.core.model.FilteredApp
 import li.mercury.adblocker.core.model.FilteringCoverage
 import li.mercury.adblocker.core.model.FilteringScope
 import li.mercury.adblocker.core.model.LevelReason
+import li.mercury.adblocker.core.model.ListPreset
 import li.mercury.adblocker.core.model.ListUpdateState
 import li.mercury.adblocker.core.model.LocalAction
 import li.mercury.adblocker.core.model.PassReason
@@ -332,6 +334,38 @@ fun parseLists(text: String): List<FilterList> = reading("lists") {
 }
 
 private fun ListDto.toFilterList() = FilterList(url, enabled, title, rules, updated.toInstant(), error, usingPreviousAddress, loaded)
+
+@Serializable
+private class PresetDto(
+    val name: String,
+    val summary: String,
+    val lists: Int,
+    @SerialName("known_rules") val knownRules: Int,
+    @SerialName("unknown_lists") val unknownLists: Int,
+    val ids: List<String>,
+)
+
+fun parsePresets(text: String): List<ListPreset> = reading("presets") {
+    json.decodeFromString<List<PresetDto>>(text).map {
+        ListPreset(it.name, it.summary, it.lists, it.knownRules, it.unknownLists, it.ids)
+    }
+}
+
+@Serializable
+private class DoctorCheckDto(
+    val name: String,
+    val ok: Boolean,
+    val detail: String,
+    val enabled: Int? = null,
+    val errors: Int? = null,
+    val stale: Int? = null,
+)
+
+fun parseDoctor(text: String): List<DoctorCheck> = reading("doctor") {
+    json.decodeFromString<List<DoctorCheckDto>>(text).map {
+        DoctorCheck(it.name, it.ok, it.detail, it.enabled, it.errors, it.stale)
+    }
+}
 
 @Serializable
 private class OverviewDto(val status: StatusDto, val stats: StatsDto, val lists: List<ListDto>)

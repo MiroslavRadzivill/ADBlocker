@@ -33,7 +33,9 @@ import li.mercury.adblocker.core.data.repository.RulesRepository
 import li.mercury.adblocker.core.model.BundledExclusionEntry
 import li.mercury.adblocker.core.model.BundledExclusionSource
 import li.mercury.adblocker.core.model.BundledExclusions
+import li.mercury.adblocker.core.model.DoctorCheck
 import li.mercury.adblocker.core.model.FilterList
+import li.mercury.adblocker.core.model.ListPreset
 import li.mercury.adblocker.core.model.ListUpdateState
 import li.mercury.adblocker.core.model.ListUpdateStatus
 import li.mercury.adblocker.core.model.MAX_BUNDLED_EXCLUSION_QUERY_BYTES
@@ -689,5 +691,55 @@ class FiltersViewModelTest {
         assertEquals(Triple(oldList.url, newUrl, false), replaced)
         assertEquals(listOf(newUrl), viewModel.uiState.value.lists.map { it.url })
         assertFalse(viewModel.uiState.value.lists.single().enabled)
+    }
+
+    @Test
+    fun givenAPreset_whenApplied_thenOnlyTheChosenPresetIsAppliedAndListsDownload() = runTest {
+        val preset = ListPreset("light", "summary", 2, 0, 2, listOf("hagezi_light", "adguard_mobile"))
+        var applied: String? = null
+        var updates = 0
+        val lists = object : ListsRepository by unexpected() {
+            override val updateStatus = MutableStateFlow(ListUpdateStatus())
+            override suspend fun lists() = emptyList<FilterList>()
+            override suspend fun presets() = listOf(preset)
+
+            override suspend fun applyPreset(name: String) {
+                applied = name
+            }
+
+            override fun update() = flow {
+                updates++
+                emit(UpdateEvent.Finished(updated = 0, unchanged = 0, failed = 0))
+            }
+        }
+        val model = FiltersViewModel(lists, noCustomRules, TestUserDataRepository(), DataChanges())
+        backgroundScope.launch { model.uiState.collect {} }
+        runCurrent()
+        assertEquals(listOf(preset), (model.uiState.value.presets as ReadState.Available).value)
+        assertNull(applied)
+
+        model.applyPreset(preset)
+        runCurrent()
+        assertEquals("light", applied)
+        assertEquals(1, updates)
+        assertNull(model.uiState.value.applyingPreset)
+    }
+
+    @Test
+    fun givenDoctorChecks_whenRun_thenTheyReachTheState() = runTest {
+        val checks = listOf(DoctorCheck("daemon", ok = true, detail = "running"))
+        val lists = object : ListsRepository by unexpected() {
+            override val updateStatus = MutableStateFlow(ListUpdateStatus())
+            override suspend fun lists() = emptyList<FilterList>()
+            override suspend fun doctor() = checks
+        }
+        val model = FiltersViewModel(lists, noCustomRules, TestUserDataRepository(), DataChanges())
+        backgroundScope.launch { model.uiState.collect {} }
+        runCurrent()
+        assertNull(model.uiState.value.doctor)
+
+        model.runDoctor()
+        runCurrent()
+        assertEquals(checks, (model.uiState.value.doctor as ReadState.Available).value)
     }
 }

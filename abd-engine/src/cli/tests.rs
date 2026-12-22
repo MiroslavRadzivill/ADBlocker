@@ -700,3 +700,23 @@ fn list_replace_cli_replaces_atomically_and_returns_effective_url() {
     assert!(list.iter().all(|s| s.url != old_url));
     assert!(list.iter().any(|s| s.url == new_url && !s.enabled));
 }
+
+#[test]
+fn preset_and_doctor_json_match_the_protocol_fixtures() {
+    let dir = tempfile::tempdir().unwrap();
+    let paths = Paths::new(dir.path());
+    for (args, fixture) in [
+        (
+            &["preset", "list", "--json"][..],
+            include_str!("../../../testdata/protocol/presets.json"),
+        ),
+        (
+            &["doctor", "--json"][..],
+            include_str!("../../../testdata/protocol/doctor.json"),
+        ),
+    ] {
+        let got: serde_json::Value = serde_json::from_str(&ask(&paths, args, "").unwrap()).unwrap();
+        let expected: serde_json::Value = serde_json::from_str(fixture).unwrap();
+        assert_eq!(got, expected, "{args:?}");
+    }
+}

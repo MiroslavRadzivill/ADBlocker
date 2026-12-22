@@ -17,6 +17,26 @@ struct Check {
     name: &'static str,
     ok: bool,
     detail: String,
+    /// Counts the app renders in its own language; absent where a check has none.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    enabled: Option<usize>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    errors: Option<usize>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    stale: Option<usize>,
+}
+
+impl Check {
+    fn new(name: &'static str, ok: bool, detail: String) -> Self {
+        Self {
+            name,
+            ok,
+            detail,
+            enabled: None,
+            errors: None,
+            stale: None,
+        }
+    }
 }
 
 /// Local self-test: what can be checked without the network.
@@ -37,42 +57,49 @@ pub(super) fn run(
     let now = clock::now();
     let mut checks = Vec::new();
     let running = host.running();
-    checks.push(Check {
-        name: "daemon",
-        ok: running.is_some(),
-        detail: match running {
+    checks.push(Check::new(
+        "daemon",
+        running.is_some(),
+        match running {
             Some(pid) => format!("running (pid {pid})"),
             None => "not running: traffic passes unfiltered".to_owned(),
         },
-    });
+    ));
     let lists = protocol::lists(paths, running);
     let enabled: Vec<_> = lists.iter().filter(|l| l.enabled).collect();
     let errors: Vec<_> = enabled.iter().filter(|l| l.error.is_some()).collect();
     checks.push(Check {
-        name: "lists",
-        ok: !enabled.is_empty() && errors.is_empty(),
-        detail: format!("{} enabled, {} with errors", enabled.len(), errors.len()),
+        enabled: Some(enabled.len()),
+        errors: Some(errors.len()),
+        ..Check::new(
+            "lists",
+            !enabled.is_empty() && errors.is_empty(),
+            format!("{} enabled, {} with errors", enabled.len(), errors.len()),
+        )
     });
     let stale = enabled
         .iter()
         .filter(|l| l.updated.is_none_or(|u| now.saturating_sub(u) > 7 * 86_400))
         .count();
     checks.push(Check {
-        name: "lists-fresh",
-        ok: stale == 0,
-        detail: format!("{stale} enabled lists not updated in 7 days"),
+        stale: Some(stale),
+        ..Check::new(
+            "lists-fresh",
+            stale == 0,
+            format!("{stale} enabled lists not updated in 7 days"),
+        )
     });
     let pauses = Pauses::read(&paths.pauses(), now);
     let paused_all = pauses.all().is_some();
-    checks.push(Check {
-        name: "pauses",
-        ok: !paused_all,
-        detail: if paused_all {
+    checks.push(Check::new(
+        "pauses",
+        !paused_all,
+        if paused_all {
             "filtering is paused for every app".to_owned()
         } else {
             "no global pause".to_owned()
         },
-    });
+    ));
     if json {
         print_json(out, &checks)
     } else {

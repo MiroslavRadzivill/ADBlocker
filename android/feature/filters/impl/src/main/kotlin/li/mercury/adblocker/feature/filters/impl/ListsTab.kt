@@ -100,6 +100,9 @@ internal fun ListsTab(
     val motion = MaterialTheme.motionScheme
     LazyColumn(state = listState, contentPadding = PaddingValues(start = margin, end = margin, top = 12.dp, bottom = 96.dp), modifier = Modifier.fillMaxSize()) {
         item(key = "summary") { Box(Modifier.animatedRow(this, motion)) { Summary(state, actions.update) } }
+        item(key = "presets") { PresetsSection(state, actions.applyPreset, Modifier.animatedRow(this, motion)) }
+        item(key = "doctor") { DoctorSection(state, actions.runDoctor, Modifier.animatedRow(this, motion)) }
+        item(key = "attention") { AttentionSection(state, onOpenList, Modifier.animatedRow(this, motion)) }
         item(key = "subscribed") {
             SectionHeader(stringResource(R.string.feature_filters_subscribed_header), Modifier.animatedRow(this, motion), trailing = state.lists.size.toString())
         }

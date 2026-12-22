@@ -36,10 +36,12 @@ import li.mercury.adblocker.core.data.protocol.parseBackupImport
 import li.mercury.adblocker.core.data.protocol.parseBundledHttpsExclusions
 import li.mercury.adblocker.core.data.protocol.parseCheck
 import li.mercury.adblocker.core.data.protocol.parseDnsConfig
+import li.mercury.adblocker.core.data.protocol.parseDoctor
 import li.mercury.adblocker.core.data.protocol.parseListUrl
 import li.mercury.adblocker.core.data.protocol.parseLists
 import li.mercury.adblocker.core.data.protocol.parseOverview
 import li.mercury.adblocker.core.data.protocol.parsePinned
+import li.mercury.adblocker.core.data.protocol.parsePresets
 import li.mercury.adblocker.core.data.protocol.parseProxyConfig
 import li.mercury.adblocker.core.data.protocol.parseRuleEdit
 import li.mercury.adblocker.core.data.protocol.parseRulePreview
@@ -63,7 +65,9 @@ import li.mercury.adblocker.core.model.BundledExclusions
 import li.mercury.adblocker.core.model.DaemonStatus
 import li.mercury.adblocker.core.model.DailyStats
 import li.mercury.adblocker.core.model.DnsConfig
+import li.mercury.adblocker.core.model.DoctorCheck
 import li.mercury.adblocker.core.model.FilterList
+import li.mercury.adblocker.core.model.ListPreset
 import li.mercury.adblocker.core.model.FilteredApp
 import li.mercury.adblocker.core.model.FilteringScope
 import li.mercury.adblocker.core.model.PinnedHost
@@ -115,6 +119,15 @@ interface AbdClient {
     suspend fun overview(dayStarts: List<Long>): AbdOverview
 
     suspend fun lists(): List<FilterList>
+
+    /** The opt-in list presets with their previews. */
+    suspend fun presets(): List<ListPreset> = emptyList()
+
+    /** Applies a preset the user chose: its catalog lists on, other catalog lists off, own subscriptions untouched. */
+    suspend fun applyPreset(name: String) {}
+
+    /** The local self-test checks. */
+    suspend fun doctor(): List<DoctorCheck> = emptyList()
 
     suspend fun pinned(packageName: String? = null): List<PinnedHost>
 
@@ -311,6 +324,12 @@ internal class DefaultAbdClient @Inject constructor(
     }
 
     override suspend fun lists() = parseLists(abd("lists", "--json", label = "lists"))
+
+    override suspend fun presets() = parsePresets(abd("preset", "list", "--json", label = "preset list"))
+
+    override suspend fun applyPreset(name: String) = write("preset", "apply", name, label = "preset apply")
+
+    override suspend fun doctor() = parseDoctor(abd("doctor", "--json", label = "doctor"))
 
     override suspend fun pinned(packageName: String?) = parsePinned(abd(*(listOf("pinned", "--json") + listOfNotNull(packageName)).toTypedArray(), label = "pinned"))
 

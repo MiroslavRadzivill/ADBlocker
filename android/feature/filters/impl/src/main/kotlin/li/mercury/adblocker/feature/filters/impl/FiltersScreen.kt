@@ -63,6 +63,7 @@ import li.mercury.adblocker.core.data.repository.hostOf
 import li.mercury.adblocker.core.designsystem.icon.AdbIcons
 import li.mercury.adblocker.core.designsystem.motion.lateralTransform
 import li.mercury.adblocker.core.model.FilterList
+import li.mercury.adblocker.core.model.ListPreset
 import li.mercury.adblocker.core.ui.AppSnackbarHost
 import li.mercury.adblocker.core.ui.BundledExclusionsSheet
 import li.mercury.adblocker.core.ui.ContentKind
@@ -90,6 +91,8 @@ fun FiltersScreen(
         actions = FiltersActions(
             selectTab = viewModel::selectTab,
             update = viewModel::updateLists,
+            applyPreset = viewModel::applyPreset,
+            runDoctor = viewModel::runDoctor,
             updateList = viewModel::updateList,
             setEnabled = viewModel::setEnabled,
             subscribeEntry = viewModel::subscribe,
@@ -121,6 +124,8 @@ fun FiltersScreen(
 internal data class FiltersActions(
     val selectTab: (FiltersTab) -> Unit,
     val update: () -> Unit,
+    val applyPreset: (ListPreset) -> Unit = {},
+    val runDoctor: () -> Unit = {},
     val updateList: (String) -> Unit = {},
     val setEnabled: (FilterList, Boolean) -> Unit,
     val subscribeEntry: (CatalogEntry) -> Unit,

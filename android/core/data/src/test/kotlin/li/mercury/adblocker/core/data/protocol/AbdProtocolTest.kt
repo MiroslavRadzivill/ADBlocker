@@ -345,6 +345,24 @@ class AbdProtocolTest {
     }
 
     @Test
+    fun givenPresetsAndDoctorFixtures_whenParsed_thenPreviewsAndCountsAreKept() {
+        val presets = parsePresets(case("presets.json"))
+        assertEquals(listOf("light", "balanced", "strict"), presets.map { it.name })
+        assertEquals(2, presets[0].lists)
+        assertEquals(0, presets[0].knownRules)
+        assertEquals(2, presets[0].unknownLists)
+        assertEquals(12, presets[2].ids.size)
+
+        val checks = parseDoctor(case("doctor.json"))
+        assertEquals(listOf("daemon", "lists", "lists-fresh", "pauses"), checks.map { it.name })
+        assertFalse(checks[0].ok)
+        assertEquals(5, checks[1].enabled)
+        assertEquals(0, checks[1].errors)
+        assertEquals(5, checks[2].stale)
+        assertNull(checks[0].enabled)
+    }
+
+    @Test
     fun theOverviewReadsTheSameStatusStatsAndListsAsTheStandaloneCommands() {
         val overview = parseOverview(case("overview.json"))
         assertEquals(parseStatus(case("status.json")), overview.status)

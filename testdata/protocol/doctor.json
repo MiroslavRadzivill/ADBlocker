@@ -1,0 +1,1 @@
+[{"detail":"not running: traffic passes unfiltered","name":"daemon","ok":false},{"detail":"5 enabled, 0 with errors","enabled":5,"errors":0,"name":"lists","ok":true},{"detail":"5 enabled lists not updated in 7 days","name":"lists-fresh","ok":false,"stale":5},{"detail":"no global pause","name":"pauses","ok":true}]

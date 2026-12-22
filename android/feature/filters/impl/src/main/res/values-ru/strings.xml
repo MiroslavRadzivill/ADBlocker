@@ -228,4 +228,55 @@
     </plurals>
     <string name="feature_filters_auto_exclusions_title">Закрепление сертификатов и EV-сертификаты</string>
     <string name="feature_filters_auto_exclusions_text">Остаются зашифрованными автоматически. Сбросить закреплённые хосты можно на странице приложения.</string>
+
+    <string name="feature_filters_presets_header">Пресеты</string>
+    <string name="feature_filters_presets_supporting">Необязательные стартовые наборы. Ничего не меняется, пока не примените.</string>
+    <string name="feature_filters_presets_unavailable">Для пресетов нужна более новая служба фильтрации.</string>
+    <string name="feature_filters_preset_light">Лёгкий</string>
+    <string name="feature_filters_preset_light_summary">Мало списков, минимум памяти и риска поломок</string>
+    <string name="feature_filters_preset_balanced">Сбалансированный</string>
+    <string name="feature_filters_preset_balanced_summary">Набор по умолчанию: реклама, трекинг и мобильные списки</string>
+    <string name="feature_filters_preset_strict">Строгий</string>
+    <string name="feature_filters_preset_strict_summary">Сбалансированный плюс раздражители, куки, соцсети и трекинг URL</string>
+    <plurals name="feature_filters_preset_preview">
+        <item quantity="one">%1$d список · %2$s известных правил</item>
+        <item quantity="few">%1$d списка · %2$s известных правил</item>
+        <item quantity="many">%1$d списков · %2$s известных правил</item>
+        <item quantity="other">%1$d списков · %2$s известных правил</item>
+    </plurals>
+    <plurals name="feature_filters_preset_unknown">
+        <item quantity="one">%1$d ещё не скачан</item>
+        <item quantity="few">%1$d ещё не скачано</item>
+        <item quantity="many">%1$d ещё не скачано</item>
+        <item quantity="other">%1$d ещё не скачано</item>
+    </plurals>
+    <string name="feature_filters_preset_apply_title">Применить «%1$s»?</string>
+    <string name="feature_filters_preset_apply_text">Встроенные списки пресета включатся, остальные встроенные выключатся. Ваши собственные подписки останутся как есть. Включённые списки сразу скачаются.</string>
+    <string name="feature_filters_preset_apply">Применить пресет</string>
+    <string name="feature_filters_preset_applied">Пресет применён. Списки скачиваются.</string>
+    <string name="feature_filters_preset_applying">Применение…</string>
+    <string name="feature_filters_doctor_header">Самопроверка</string>
+    <string name="feature_filters_doctor_supporting">Проверяет фильтрацию, списки и паузы на устройстве. Без сети.</string>
+    <string name="feature_filters_doctor_run">Проверить</string>
+    <string name="feature_filters_doctor_running">Проверка…</string>
+    <string name="feature_filters_doctor_unavailable">Для самопроверки нужна более новая служба фильтрации.</string>
+    <string name="feature_filters_doctor_daemon_ok">Фильтрация работает</string>
+    <string name="feature_filters_doctor_daemon_fail">Фильтрация не работает — трафик идёт без фильтрации</string>
+    <string name="feature_filters_doctor_lists">Списков включено: %1$d, с ошибками: %2$d</string>
+    <string name="feature_filters_doctor_lists_none">Ни один список не включён</string>
+    <string name="feature_filters_doctor_fresh_ok">Списки обновлены</string>
+    <plurals name="feature_filters_doctor_fresh_fail">
+        <item quantity="one">%1$d список не обновлялся 7 дней</item>
+        <item quantity="few">%1$d списка не обновлялись 7 дней</item>
+        <item quantity="many">%1$d списков не обновлялись 7 дней</item>
+        <item quantity="other">%1$d списков не обновлялись 7 дней</item>
+    </plurals>
+    <string name="feature_filters_doctor_pauses_ok">Общей паузы нет</string>
+    <string name="feature_filters_doctor_pauses_fail">Фильтрация на паузе для всех приложений</string>
+    <string name="feature_filters_attention_header">Требуют внимания</string>
+    <string name="feature_filters_attention_error">Последнее обновление не удалось</string>
+    <string name="feature_filters_attention_pending">Ещё не скачан</string>
+    <string name="feature_filters_attention_empty">Скачан, но правил нет</string>
+    <string name="feature_filters_attention_not_loaded">Сохранён, но движок его не загрузил</string>
+    <string name="feature_filters_attention_stale">Не обновлялся 7 дней</string>
 </resources>

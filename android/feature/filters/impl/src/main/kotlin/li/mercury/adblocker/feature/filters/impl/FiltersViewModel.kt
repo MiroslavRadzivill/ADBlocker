@@ -50,7 +50,9 @@ import li.mercury.adblocker.core.data.repository.httpsExclusionOf
 import li.mercury.adblocker.core.data.repository.isSingleHttpsUrl
 import li.mercury.adblocker.core.data.toLoadFailure
 import li.mercury.adblocker.core.model.BundledExclusions
+import li.mercury.adblocker.core.model.DoctorCheck
 import li.mercury.adblocker.core.model.FilterList
+import li.mercury.adblocker.core.model.ListPreset
 import li.mercury.adblocker.core.model.ListUpdateState
 import li.mercury.adblocker.core.model.ListUpdateStatus
 import li.mercury.adblocker.core.model.LoadFailure
@@ -73,6 +75,12 @@ data class FiltersUiState(
     val failure: LoadFailure? = null,
     val tab: FiltersTab = FiltersTab.Lists,
     val lists: List<FilterList> = emptyList(),
+    /** The opt-in presets with previews; unavailable with an older filtering service. */
+    val presets: ReadState<List<ListPreset>> = ReadState.Pending,
+    /** The preset being applied, if any. */
+    val applyingPreset: String? = null,
+    /** The last self-test the user ran; null until they run one. */
+    val doctor: ReadState<List<DoctorCheck>>? = null,
     /** While an update runs: the state of each list, by address. */
     val updating: Map<String, ListUpdateState>? = null,
     val userRules: String = "",
@@ -147,6 +155,7 @@ class FiltersViewModel @Inject constructor(
             val check = suspendRunCatching { rules.check(userRules) }
             val trusted = rules.trustedSites()
             val httpsExclusions = readSection { rules.httpsExclusions() }
+            val presets = readSection { listsRepository.presets() }
             val bundledSummary = readSection { rules.bundledHttpsExclusions() }
             state.update {
                 val filteredBundled = if (it.bundledQuery.isBlank() && it.bundledSource == null) bundledSummary else it.bundledExclusions
@@ -158,6 +167,7 @@ class FiltersViewModel @Inject constructor(
                     rulesCheckUnavailable = check.isFailure,
                     trusted = trusted,
                     httpsExclusions = httpsExclusions,
+                    presets = presets,
                     bundledExclusionsSummary = bundledSummary,
                     bundledExclusions = filteredBundled,
                 )
@@ -203,6 +213,33 @@ class FiltersViewModel @Inject constructor(
 
     /** Downloads every enabled list when explicitly requested. */
     fun updateLists() = requestUpdate(null)
+
+    /** Applies a preset the user confirmed, then downloads the lists it turned on. */
+    fun applyPreset(preset: ListPreset) {
+        if (state.value.applyingPreset != null) return
+        state.update { it.copy(applyingPreset = preset.name) }
+        act {
+            try {
+                listsRepository.applyPreset(preset.name)
+                val lists = suspendRunCatching("preset readback") { listsRepository.lists() }.getOrNull()
+                if (lists != null) state.update { it.copy(lists = lists) }
+                messages.show(UiMessage(R.string.feature_filters_preset_applied))
+                requestUpdate(null)
+            } finally {
+                state.update { it.copy(applyingPreset = null) }
+            }
+        }
+    }
+
+    /** Runs the local self-test the user asked for. */
+    fun runDoctor() {
+        if (state.value.doctor == ReadState.Pending) return
+        state.update { it.copy(doctor = ReadState.Pending) }
+        viewModelScope.launch {
+            val result = readSection { listsRepository.doctor() }
+            state.update { it.copy(doctor = result) }
+        }
+    }
 
     fun retryList(url: String) {
         if (state.value.lists.any { it.url == url && it.enabled && !it.isLocal }) requestUpdate(url, force = true)

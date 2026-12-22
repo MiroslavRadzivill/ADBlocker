@@ -242,4 +242,54 @@
     </plurals>
     <string name="feature_filters_auto_exclusions_title">Certificate pinning and EV certificates</string>
     <string name="feature_filters_auto_exclusions_text">Kept encrypted automatically. Reset pinned hosts from each app’s page.</string>
+
+    <string name="feature_filters_presets_header">Presets</string>
+    <string name="feature_filters_presets_supporting">Optional starting points. Nothing changes until you apply one.</string>
+    <string name="feature_filters_presets_unavailable">Presets need a newer filtering service.</string>
+    <string name="feature_filters_preset_light">Light</string>
+    <string name="feature_filters_preset_light_summary">Few lists, lowest memory and breakage risk</string>
+    <string name="feature_filters_preset_balanced">Balanced</string>
+    <string name="feature_filters_preset_balanced_summary">The default set: ads, tracking and mobile lists</string>
+    <string name="feature_filters_preset_strict">Strict</string>
+    <string name="feature_filters_preset_strict_summary">Balanced plus annoyances, cookies, social and URL tracking</string>
+    <!-- %1$d counts lists and %2$s is the formatted number of rules already downloaded. -->
+    <plurals name="feature_filters_preset_preview">
+        <item quantity="one">%1$d list · %2$s known rules</item>
+        <item quantity="other">%1$d lists · %2$s known rules</item>
+    </plurals>
+    <!-- %1$d counts preset lists that have not been downloaded yet, so their rules are unknown. -->
+    <plurals name="feature_filters_preset_unknown">
+        <item quantity="one">%1$d not downloaded yet</item>
+        <item quantity="other">%1$d not downloaded yet</item>
+    </plurals>
+    <!-- %1$s is the preset name. -->
+    <string name="feature_filters_preset_apply_title">Apply %1$s?</string>
+    <string name="feature_filters_preset_apply_text">The preset\'s built-in lists turn on and other built-in lists turn off. Your own subscriptions stay as they are. Newly enabled lists download right away.</string>
+    <string name="feature_filters_preset_apply">Apply preset</string>
+    <string name="feature_filters_preset_applied">Preset applied. Downloading lists.</string>
+    <string name="feature_filters_preset_applying">Applying…</string>
+    <string name="feature_filters_doctor_header">Self-test</string>
+    <string name="feature_filters_doctor_supporting">Checks filtering, lists and pauses on this device. No network.</string>
+    <string name="feature_filters_doctor_run">Run check</string>
+    <string name="feature_filters_doctor_running">Checking…</string>
+    <string name="feature_filters_doctor_unavailable">The self-test needs a newer filtering service.</string>
+    <string name="feature_filters_doctor_daemon_ok">Filtering is running</string>
+    <string name="feature_filters_doctor_daemon_fail">Filtering is not running — traffic passes unfiltered</string>
+    <!-- %1$d counts enabled lists and %2$d counts those whose last update failed. -->
+    <string name="feature_filters_doctor_lists">%1$d lists on, %2$d with errors</string>
+    <string name="feature_filters_doctor_lists_none">No lists are on</string>
+    <string name="feature_filters_doctor_fresh_ok">Lists are up to date</string>
+    <!-- %1$d counts enabled lists not updated in 7 days. -->
+    <plurals name="feature_filters_doctor_fresh_fail">
+        <item quantity="one">%1$d list not updated in 7 days</item>
+        <item quantity="other">%1$d lists not updated in 7 days</item>
+    </plurals>
+    <string name="feature_filters_doctor_pauses_ok">No global pause</string>
+    <string name="feature_filters_doctor_pauses_fail">Filtering is paused for every app</string>
+    <string name="feature_filters_attention_header">Needs attention</string>
+    <string name="feature_filters_attention_error">Last update failed</string>
+    <string name="feature_filters_attention_pending">Not downloaded yet</string>
+    <string name="feature_filters_attention_empty">Downloaded, but no rules</string>
+    <string name="feature_filters_attention_not_loaded">Saved, but not loaded by the engine</string>
+    <string name="feature_filters_attention_stale">Not updated in 7 days</string>
 </resources>

@@ -47,7 +47,9 @@ import li.mercury.adblocker.core.data.AbdClient
 import li.mercury.adblocker.core.data.AbdException
 import li.mercury.adblocker.core.data.fixedAbdClient
 import li.mercury.adblocker.core.data.transport.RootTransport
+import li.mercury.adblocker.core.model.DoctorCheck
 import li.mercury.adblocker.core.model.FilterList
+import li.mercury.adblocker.core.model.ListPreset
 import li.mercury.adblocker.core.model.FilterMethod
 import li.mercury.adblocker.core.model.ListUpdateOutcome
 import li.mercury.adblocker.core.model.ListUpdateStatus
@@ -75,6 +77,15 @@ class ListAlreadySubscribedException : Exception("Subscription already exists")
 /** The filter list subscriptions. */
 interface ListsRepository {
     suspend fun lists(): List<FilterList>
+
+    /** The opt-in list presets with their previews. */
+    suspend fun presets(): List<ListPreset> = emptyList()
+
+    /** Applies a preset the user chose; own subscriptions are untouched. */
+    suspend fun applyPreset(name: String) {}
+
+    /** The local self-test checks. */
+    suspend fun doctor(): List<DoctorCheck> = emptyList()
 
     /** Whether a list update runs in the app, whoever started it: the background update, Filters, onboarding or the Overview. */
     val updating: StateFlow<Boolean>
@@ -228,6 +239,12 @@ internal class AbdListsRepository(
     }
 
     override suspend fun lists(): List<FilterList> = abd.lists()
+
+    override suspend fun presets(): List<ListPreset> = abd.presets()
+
+    override suspend fun applyPreset(name: String) = changes.changing { abd.applyPreset(name) }
+
+    override suspend fun doctor(): List<DoctorCheck> = abd.doctor()
 
     override suspend fun setEnabled(url: String, enabled: Boolean) = changes.changing { abd.setListEnabled(url, enabled) }
 

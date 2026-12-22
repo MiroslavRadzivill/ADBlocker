@@ -201,4 +201,46 @@
     </plurals>
     <string name="feature_filters_auto_exclusions_title">证书固定与 EV 证书</string>
     <string name="feature_filters_auto_exclusions_text">自动保持加密。证书固定记录可在对应“应用详情”中重置。</string>
+
+    <string name="feature_filters_presets_header">预设</string>
+    <string name="feature_filters_presets_supporting">可选的起始组合。应用之前不会有任何变化。</string>
+    <string name="feature_filters_presets_unavailable">预设需要更新的过滤服务。</string>
+    <string name="feature_filters_preset_light">轻量</string>
+    <string name="feature_filters_preset_light_summary">列表少，内存占用和损坏风险最低</string>
+    <string name="feature_filters_preset_balanced">均衡</string>
+    <string name="feature_filters_preset_balanced_summary">默认组合：广告、跟踪和移动列表</string>
+    <string name="feature_filters_preset_strict">严格</string>
+    <string name="feature_filters_preset_strict_summary">均衡组合加上干扰、Cookie、社交和 URL 跟踪</string>
+    <plurals name="feature_filters_preset_preview">
+        <item quantity="other">%1$d 个列表 · %2$s 条已知规则</item>
+    </plurals>
+    <plurals name="feature_filters_preset_unknown">
+        <item quantity="other">%1$d 个尚未下载</item>
+    </plurals>
+    <string name="feature_filters_preset_apply_title">应用“%1$s”？</string>
+    <string name="feature_filters_preset_apply_text">预设的内置列表将开启，其他内置列表将关闭。您自己的订阅保持不变。新启用的列表会立即下载。</string>
+    <string name="feature_filters_preset_apply">应用预设</string>
+    <string name="feature_filters_preset_applied">预设已应用，正在下载列表。</string>
+    <string name="feature_filters_preset_applying">正在应用…</string>
+    <string name="feature_filters_doctor_header">自检</string>
+    <string name="feature_filters_doctor_supporting">在本机检查过滤、列表和暂停状态。无需联网。</string>
+    <string name="feature_filters_doctor_run">运行检查</string>
+    <string name="feature_filters_doctor_running">正在检查…</string>
+    <string name="feature_filters_doctor_unavailable">自检需要更新的过滤服务。</string>
+    <string name="feature_filters_doctor_daemon_ok">过滤正在运行</string>
+    <string name="feature_filters_doctor_daemon_fail">过滤未运行——流量未经滤直接通过</string>
+    <string name="feature_filters_doctor_lists">已开启 %1$d 个列表，%2$d 个有错误</string>
+    <string name="feature_filters_doctor_lists_none">没有开启的列表</string>
+    <string name="feature_filters_doctor_fresh_ok">列表是最新的</string>
+    <plurals name="feature_filters_doctor_fresh_fail">
+        <item quantity="other">%1$d 个列表已 7 天未更新</item>
+    </plurals>
+    <string name="feature_filters_doctor_pauses_ok">没有全局暂停</string>
+    <string name="feature_filters_doctor_pauses_fail">所有应用的过滤都已暂停</string>
+    <string name="feature_filters_attention_header">需要留意</string>
+    <string name="feature_filters_attention_error">上次更新失败</string>
+    <string name="feature_filters_attention_pending">尚未下载</string>
+    <string name="feature_filters_attention_empty">已下载，但没有规则</string>
+    <string name="feature_filters_attention_not_loaded">已保存，但引擎尚未加载</string>
+    <string name="feature_filters_attention_stale">已 7 天未更新</string>
 </resources>

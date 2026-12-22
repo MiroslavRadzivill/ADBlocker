@@ -212,3 +212,24 @@ class HttpsExclusionPolicy(entries: Collection<String>) {
         }
     }
 }
+
+/** An opt-in set of catalog lists (`abd preset list --json`), previewed before it is applied. */
+data class ListPreset(
+    val name: String,
+    val summary: String,
+    val lists: Int,
+    /** Rules in the copies already downloaded; the rest is not known yet. */
+    val knownRules: Int,
+    val unknownLists: Int,
+    val ids: List<String>,
+)
+
+/** One local self-test check (`abd doctor --json`); counts let the app word it in its own language. */
+data class DoctorCheck(
+    val name: String,
+    val ok: Boolean,
+    val detail: String,
+    val enabled: Int? = null,
+    val errors: Int? = null,
+    val stale: Int? = null,
+)

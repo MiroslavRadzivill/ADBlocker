@@ -29,6 +29,8 @@ commit.
 | `app-profiles-partial.json` | `abd app profiles --json` | One known profile could not be queried, another has no eligible apps, and a healthy sibling still has its package list |
 | `stats.json` | `abd stats --json <start1> ... <start8>` | Seven daily pairs of blocked requests and hosts, across retained apps and per app |
 | `lists.json` | `abd lists --json` | One list disabled, one that failed |
+| `presets.json` | `abd preset list --json` | Opt-in presets with nothing downloaded yet |
+| `doctor.json` | `abd doctor --json` | No daemon; the default lists enabled, none downloaded |
 | `list-replace.json` | `abd list replace <old> <new> [--disabled] --json` | Effective subscription URL after replacing an address |
 | `update.jsonl` | `abd update --json` | One event a line |
 | `pinned.json` | `abd pinned --json` | |
