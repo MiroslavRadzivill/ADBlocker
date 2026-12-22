@@ -36,6 +36,7 @@ use tokio::net::TcpStream;
 use tokio_rustls::TlsConnector;
 use tokio_rustls::client::TlsStream;
 
+use crate::encoding::{Coding, ContentEncoding, parse_content_encoding};
 use crate::list_url::{same_origin, split, trusted_download, valid};
 use crate::sources::Validator;
 
@@ -260,6 +261,7 @@ async fn get_once(
     saved: Option<&Validator>,
     dir: &Path,
     limit: usize,
+    compressed: bool,
 ) -> Result<Result<Download, String>> {
     let (host, port, path) = split(url)?;
     let stream = connect_tls(host, port, tls).await?;
@@ -269,7 +271,10 @@ async fn get_once(
     let mut req = Request::get(path)
         .header(HOST, host)
         .header(USER_AGENT, "abd")
-        .header(ACCEPT_ENCODING, "identity");
+        .header(
+            ACCEPT_ENCODING,
+            if compressed { "gzip, br" } else { "identity" },
+        );
     if let Some((name, value)) = &condition {
         req = req.header(name, value);
     }
@@ -293,9 +298,14 @@ async fn get_once(
         resp.status()
     );
     let saved = validator(url, resp.headers());
+    let encoding = if compressed {
+        parse_content_encoding(resp.headers())
+    } else {
+        ContentEncoding::Identity
+    };
     // Do not retain the body of a parent while fetching a fragment. Anonymous
     // private files also disappear on timeout, cancellation and process exit.
-    let file = stage(resp.into_body(), dir, limit)
+    let file = stage(resp.into_body(), dir, limit, &encoding)
         .await
         .context("reading the list")?;
     Ok(Ok(Download::Body(Body {
@@ -305,14 +315,94 @@ async fn get_once(
     })))
 }
 
-async fn stage(incoming: hyper::body::Incoming, dir: &Path, limit: usize) -> Result<File> {
+/// A writer that refuses to grow past the list limit, so a compressed
+/// body cannot expand without bound on its way to the file.
+struct LimitedWriter {
+    inner: BufWriter<File>,
+    written: usize,
+    limit: usize,
+}
+
+impl io::Write for LimitedWriter {
+    fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
+        let next = self
+            .written
+            .checked_add(buf.len())
+            .filter(|&total| total <= self.limit)
+            .ok_or_else(|| io::Error::other("list exceeds the size limit"))?;
+        self.inner.write_all(buf)?;
+        self.written = next;
+        Ok(buf.len())
+    }
+
+    fn flush(&mut self) -> io::Result<()> {
+        self.inner.flush()
+    }
+}
+
+enum ListDecoder {
+    Plain(LimitedWriter),
+    Gzip(Box<flate2::write::MultiGzDecoder<LimitedWriter>>),
+    Brotli(Box<brotli_decompressor::DecompressorWriter<LimitedWriter>>),
+}
+
+impl ListDecoder {
+    fn new(encoding: &ContentEncoding, writer: LimitedWriter) -> Result<Self> {
+        Ok(match encoding {
+            ContentEncoding::Identity => Self::Plain(writer),
+            ContentEncoding::Supported(codings) if codings.len() == 1 => match codings[0] {
+                Coding::Gzip => Self::Gzip(Box::new(flate2::write::MultiGzDecoder::new(writer))),
+                Coding::Brotli => Self::Brotli(Box::new(
+                    brotli_decompressor::DecompressorWriter::new(writer, 4096),
+                )),
+                Coding::Deflate => bail!("unsupported list encoding"),
+            },
+            _ => bail!("unsupported list encoding"),
+        })
+    }
+
+    fn write_all(&mut self, chunk: &[u8]) -> io::Result<()> {
+        match self {
+            Self::Plain(w) => w.write_all(chunk),
+            Self::Gzip(d) => d.write_all(chunk),
+            Self::Brotli(d) => d.write_all(chunk),
+        }
+    }
+
+    fn finish(self) -> io::Result<File> {
+        let mut writer = match self {
+            Self::Plain(w) => w,
+            Self::Gzip(d) => d.finish()?,
+            Self::Brotli(d) => d
+                .into_inner()
+                .map_err(|_| io::Error::other("truncated brotli list"))?,
+        };
+        writer.inner.rewind()?;
+        writer.inner.into_inner().map_err(|e| e.into_error())
+    }
+}
+
+async fn stage(
+    incoming: hyper::body::Incoming,
+    dir: &Path,
+    limit: usize,
+    encoding: &ContentEncoding,
+) -> Result<File> {
     use hyper::body::Body as _;
     let error = || anyhow!("list exceeds the {} MiB limit", limit >> 20);
-    if incoming.size_hint().lower() > limit as u64 {
+    if matches!(encoding, ContentEncoding::Identity) && incoming.size_hint().lower() > limit as u64
+    {
         return Err(error());
     }
+    // The wire body is bounded by the same limit as the list itself: a
+    // compressed list larger than that is not worth decoding.
     let mut body = Limited::new(incoming, limit);
-    let mut output = BufWriter::new(tempfile::tempfile_in(dir)?);
+    let writer = LimitedWriter {
+        inner: BufWriter::new(tempfile::tempfile_in(dir)?),
+        written: 0,
+        limit,
+    };
+    let mut decoder = ListDecoder::new(encoding, writer)?;
     while let Some(frame) = body.frame().await {
         let frame = frame.map_err(|e| {
             if e.is::<http_body_util::LengthLimitError>() {
@@ -322,11 +412,30 @@ async fn stage(incoming: hyper::body::Incoming, dir: &Path, limit: usize) -> Res
             }
         })?;
         if let Ok(chunk) = frame.into_data() {
-            output.write_all(&chunk)?;
+            decoder.write_all(&chunk).map_err(|e| {
+                if e.to_string().contains("size limit") {
+                    error()
+                } else {
+                    // Marked so the caller can retry without compression:
+                    // some publishers label a plain body as gzip.
+                    anyhow!(io::Error::new(
+                        io::ErrorKind::InvalidData,
+                        "list decoding failed",
+                    ))
+                }
+            })?;
         }
     }
-    output.rewind()?;
-    Ok(output.into_inner().map_err(|e| e.into_error())?)
+    decoder.finish().map_err(|e| {
+        if e.to_string().contains("size limit") {
+            error()
+        } else {
+            anyhow!(io::Error::new(
+                io::ErrorKind::InvalidData,
+                "list decoding failed",
+            ))
+        }
+    })
 }
 
 pub(super) async fn get(
@@ -338,8 +447,24 @@ pub(super) async fn get(
     limit: usize,
 ) -> Result<Download> {
     let mut resource = url.to_owned();
+    let mut compressed = true;
     for _ in 0..=MAX_REDIRECTS {
-        match get_once(&resource, tls, saved, dir, limit).await? {
+        let attempt = get_once(&resource, tls, saved, dir, limit, compressed).await;
+        let attempt = match attempt {
+            Err(error)
+                if compressed
+                    && error
+                        .downcast_ref::<io::Error>()
+                        .is_some_and(|e| e.kind() == io::ErrorKind::InvalidData) =>
+            {
+                // The publisher's compression is broken; ask again plainly
+                // rather than failing the whole update.
+                compressed = false;
+                get_once(&resource, tls, saved, dir, limit, compressed).await
+            }
+            other => other,
+        };
+        match attempt? {
             Ok(Download::Body(mut body)) => {
                 body.redirected_to = (resource != url).then_some(resource);
                 return Ok(Download::Body(body));
@@ -363,4 +488,41 @@ pub(super) async fn get(
         }
     }
     bail!("too many redirects")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::io::Read as _;
+
+    fn decode(encoding: &ContentEncoding, body: &[u8], limit: usize) -> Result<String> {
+        let writer = LimitedWriter {
+            inner: BufWriter::new(tempfile::tempfile().unwrap()),
+            written: 0,
+            limit,
+        };
+        let mut decoder = ListDecoder::new(encoding, writer)?;
+        decoder.write_all(body)?;
+        let mut file = decoder.finish()?;
+        let mut text = String::new();
+        file.read_to_string(&mut text)?;
+        Ok(text)
+    }
+
+    #[test]
+    fn a_gzipped_list_is_decoded_within_the_limit() {
+        let mut encoder = flate2::write::GzEncoder::new(Vec::new(), flate2::Compression::default());
+        encoder.write_all(b"||ads.example^\n").unwrap();
+        let body = encoder.finish().unwrap();
+        let encoding = ContentEncoding::Supported(vec![Coding::Gzip]);
+        assert_eq!(decode(&encoding, &body, 1024).unwrap(), "||ads.example^\n");
+        // The limit is on the decoded list, not the wire body.
+        assert!(decode(&encoding, &body, 4).is_err());
+    }
+
+    #[test]
+    fn a_plain_body_labelled_gzip_is_an_error() {
+        let encoding = ContentEncoding::Supported(vec![Coding::Gzip]);
+        assert!(decode(&encoding, b"||ads.example^\n", 1024).is_err());
+    }
 }
