@@ -68,6 +68,7 @@ import li.mercury.adblocker.core.designsystem.component.MarkState
 import li.mercury.adblocker.core.designsystem.component.StatusMark
 import li.mercury.adblocker.core.designsystem.icon.AdbIcons
 import li.mercury.adblocker.core.designsystem.motion.swapTransform
+import li.mercury.adblocker.core.model.DaemonHealth
 import li.mercury.adblocker.core.model.DaemonStatus
 import li.mercury.adblocker.core.model.VpnState
 import li.mercury.adblocker.core.model.VpnStatus
@@ -124,6 +125,8 @@ internal fun StatusHero(status: DaemonStatus, filteredApps: Int, actions: HeroAc
         !status.running && status.bootGuard != null -> Hero.TurnedOff
 
         !status.running -> Hero.Stopped
+
+        status.health == DaemonHealth.Starting -> Hero.Connecting
 
         status.paused -> Hero.Paused
 
