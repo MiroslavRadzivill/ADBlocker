@@ -17,5 +17,6 @@
   "scope": "chosen",
   "cosmetic": true,
   "activity_buffer": false,
-  "boot_guard": null
+  "boot_guard": null,
+  "resources": null
 }
