@@ -26,6 +26,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
 import li.mercury.adblocker.core.designsystem.icon.AdbIcons
+import li.mercury.adblocker.core.model.DaemonHealth
 import li.mercury.adblocker.core.model.VpnState
 import li.mercury.adblocker.core.ui.SegmentedGroup
 import li.mercury.adblocker.core.ui.SegmentedItem
@@ -124,6 +125,7 @@ internal fun StatusRows(state: OverviewUiState.Ready, onOpenFilters: () -> Unit,
                         when {
                             state.updating -> stringResource(R.string.feature_overview_updating)
                             !state.status.running -> stringResource(R.string.feature_overview_service_stopped)
+                            state.status.health == DaemonHealth.Starting -> stringResource(R.string.feature_overview_service_starting)
                             started != null -> stringResource(R.string.feature_overview_service_running_since, started)
                             else -> stringResource(R.string.feature_overview_service_running)
                         },
