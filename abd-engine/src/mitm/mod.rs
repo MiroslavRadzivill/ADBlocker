@@ -342,6 +342,18 @@ impl Ctx {
                 .cosmetic_enabled(package)
     }
 
+    /// Whether the user let this UID's app use QUIC unfiltered.
+    pub fn app_quic_allowed(&self, uid: u32) -> bool {
+        let Some(identity) = self.selection.apps.read().unwrap().get(&uid).cloned() else {
+            return false;
+        };
+        self.selection
+            .app_policies
+            .read()
+            .unwrap()
+            .quic_allowed(&identity)
+    }
+
     pub fn dns_config(&self) -> Arc<DnsConfig> {
         self.selection.dns.read().unwrap().clone()
     }

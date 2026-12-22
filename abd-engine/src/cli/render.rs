@@ -53,6 +53,14 @@ pub(super) fn status_text(s: &protocol::Status, out: &mut dyn Write) -> Result<(
         )?,
         _ => writeln!(out, "daemon: not running (traffic passes unfiltered)")?,
     }
+    if let Some(r) = s.resources {
+        writeln!(
+            out,
+            "resources: {} MiB RSS, {}s CPU since start",
+            r.rss_kb / 1024,
+            r.cpu_seconds
+        )?;
+    }
     writeln!(
         out,
         "version: {}",

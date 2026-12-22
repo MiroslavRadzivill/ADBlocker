@@ -86,6 +86,15 @@ pub(super) fn run(
             )?;
             changed(host)
         }
+        ["app", "quic", name, state @ ("allow" | "refuse")] => {
+            crate::app_policy::AppPolicies::set(
+                &paths.app_policy(),
+                name,
+                crate::app_policy::Key::Quic,
+                *state == "allow",
+            )?;
+            changed(host)
+        }
         ["app", "cosmetic", name, state @ ("on" | "off")] => {
             crate::app_policy::AppPolicies::set(
                 &paths.app_policy(),

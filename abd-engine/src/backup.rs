@@ -706,6 +706,7 @@ mod tests {
                 AppPolicy {
                     https: false,
                     cosmetic: true,
+                    quic_allow: true,
                 },
             )]),
             sources: vec![],

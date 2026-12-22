@@ -15,7 +15,7 @@
 //! Per-app filtering overrides (HTTPS decryption and cosmetic element hiding).
 //!
 //! Each line holds an app identity (`apps::Identity`) followed by one or more
-//! `key=value` tokens (`https=off`, `cosmetic=off`). Entries with all defaults
+//! `key=value` tokens (`https=off`, `cosmetic=off`, `quic=allow`). Entries with all defaults
 //! enabled are omitted. Unknown keys or values are ignored for forward
 //! compatibility.
 
@@ -37,12 +37,17 @@ pub const MAX_FILE: usize = 1 << 20;
 pub enum Key {
     Https,
     Cosmetic,
+    Quic,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct AppPolicy {
     pub https: bool,
     pub cosmetic: bool,
+    /// Let this app's QUIC (UDP 443) through instead of refusing it so it
+    /// retries over TCP. Opt-in: QUIC traffic is not filtered.
+    #[serde(default)]
+    pub quic_allow: bool,
 }
 
 impl Default for AppPolicy {
@@ -50,13 +55,14 @@ impl Default for AppPolicy {
         Self {
             https: true,
             cosmetic: true,
+            quic_allow: false,
         }
     }
 }
 
 impl AppPolicy {
     pub fn is_default(self) -> bool {
-        self.https && self.cosmetic
+        self.https && self.cosmetic && !self.quic_allow
     }
 }
 
@@ -92,6 +98,8 @@ impl AppPolicies {
                     "https=on" => policy.https = true,
                     "cosmetic=off" => policy.cosmetic = false,
                     "cosmetic=on" => policy.cosmetic = true,
+                    "quic=allow" => policy.quic_allow = true,
+                    "quic=refuse" => policy.quic_allow = false,
                     _ => {}
                 }
             }
@@ -114,6 +122,10 @@ impl AppPolicies {
         self.get(identity).cosmetic
     }
 
+    pub fn quic_allowed(&self, identity: &str) -> bool {
+        self.get(identity).quic_allow
+    }
+
     pub fn entries(&self) -> &BTreeMap<String, AppPolicy> {
         &self.entries
     }
@@ -131,6 +143,9 @@ impl AppPolicies {
             if !policy.cosmetic {
                 out.push_str(" cosmetic=off");
             }
+            if policy.quic_allow {
+                out.push_str(" quic=allow");
+            }
             out.push('\n');
         }
         out
@@ -146,6 +161,7 @@ impl AppPolicies {
         match key {
             Key::Https => entry.https = enabled,
             Key::Cosmetic => entry.cosmetic = enabled,
+            Key::Quic => entry.quic_allow = enabled,
         }
         if entry.is_default() {
             policies.entries.remove(identity);
@@ -210,6 +226,17 @@ mod tests {
         assert!(!loaded.cosmetic_enabled("10:com.example.work"));
         assert!(!loaded.https_enabled("@com.example.shared"));
         assert!(!loaded.cosmetic_enabled("@com.example.shared"));
+
+        AppPolicies::set(&file, "com.example.bank", Key::Quic, true).unwrap();
+        let loaded = AppPolicies::try_load(&file).unwrap();
+        assert!(loaded.quic_allowed("com.example.bank"));
+        assert!(!loaded.quic_allowed("10:com.example.work"));
+        AppPolicies::set(&file, "com.example.bank", Key::Quic, false).unwrap();
+        assert!(
+            !AppPolicies::try_load(&file)
+                .unwrap()
+                .quic_allowed("com.example.bank")
+        );
 
         AppPolicies::set(&file, "com.example.bank", Key::Https, true).unwrap();
         let loaded = AppPolicies::try_load(&file).unwrap();
