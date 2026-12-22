@@ -59,6 +59,7 @@ impl ListFiles {
         // Destroy a large retired generation after releasing the write lock.
         let old = std::mem::replace(&mut *active.write().unwrap(), filters);
         drop(old);
+        crate::limits::trim_heap();
         Ok(true)
     }
 
@@ -414,6 +415,7 @@ impl PreparedCompilation {
         omissions.report();
         Filters {
             generation,
+            verdicts: Default::default(),
             copies: None,
             requests,
             parameters: Engine::new_with_filter_set(parameters),
