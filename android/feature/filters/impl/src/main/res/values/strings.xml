@@ -276,7 +276,7 @@
     <string name="feature_filters_doctor_daemon_ok">Filtering is running</string>
     <string name="feature_filters_doctor_daemon_fail">Filtering is not running — traffic passes unfiltered</string>
     <!-- %1$d counts enabled lists and %2$d counts those whose last update failed. -->
-    <string name="feature_filters_doctor_lists">%1$d lists on, %2$d with errors</string>
+    <string name="feature_filters_doctor_lists">%1$d lists, %2$d errors</string>
     <string name="feature_filters_doctor_lists_none">No lists are on</string>
     <string name="feature_filters_doctor_fresh_ok">Lists are up to date</string>
     <!-- %1$d counts enabled lists not updated in 7 days. -->
@@ -286,6 +286,19 @@
     </plurals>
     <string name="feature_filters_doctor_pauses_ok">No global pause</string>
     <string name="feature_filters_doctor_pauses_fail">Filtering is paused for every app</string>
+    <string name="feature_filters_bisect_header">Something broke</string>
+    <string name="feature_filters_bisect_supporting">Finds the list that breaks an app: half the suspects are turned off at a time and you say whether it works now. Your lists are restored if you cancel.</string>
+    <string name="feature_filters_bisect_app_hint">Broken app package (optional)</string>
+    <string name="feature_filters_bisect_start">Start search</string>
+    <string name="feature_filters_bisect_step">Step %1$d: %2$d of %3$d suspects are off. Try the app — does it work now?</string>
+    <string name="feature_filters_bisect_works">It works</string>
+    <string name="feature_filters_bisect_broken">Still broken</string>
+    <string name="feature_filters_bisect_found">The culprit is %1$s. It is the only list off now; choose what to keep.</string>
+    <string name="feature_filters_bisect_disable">Keep it off</string>
+    <string name="feature_filters_bisect_exclude">Exclude the app instead</string>
+    <string name="feature_filters_bisect_keep">Restore everything</string>
+    <string name="feature_filters_bisect_none">No single list is to blame. Your lists are restored.</string>
+    <string name="feature_filters_bisect_unavailable">The breakage search needs a newer filtering service.</string>
     <string name="feature_filters_attention_header">Needs attention</string>
     <string name="feature_filters_attention_error">Last update failed</string>
     <string name="feature_filters_attention_pending">Not downloaded yet</string>

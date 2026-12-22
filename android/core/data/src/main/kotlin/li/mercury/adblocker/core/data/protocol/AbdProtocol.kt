@@ -46,6 +46,7 @@ import li.mercury.adblocker.core.model.DnsMode
 import li.mercury.adblocker.core.model.DnsObservation
 import li.mercury.adblocker.core.model.DnsOutcome
 import li.mercury.adblocker.core.model.DnsTransport
+import li.mercury.adblocker.core.model.BisectState
 import li.mercury.adblocker.core.model.DoctorCheck
 import li.mercury.adblocker.core.model.FilterLevel
 import li.mercury.adblocker.core.model.FilterList
@@ -360,6 +361,21 @@ private class DoctorCheckDto(
     val errors: Int? = null,
     val stale: Int? = null,
 )
+
+@Serializable
+private class BisectDto(
+    val phase: String,
+    val app: String? = null,
+    val candidates: List<String> = emptyList(),
+    @SerialName("disabled_now") val disabledNow: List<String> = emptyList(),
+    val step: Int = 0,
+    val culprit: String? = null,
+)
+
+fun parseBisect(text: String): BisectState = reading("bisect") {
+    val dto = json.decodeFromString<BisectDto>(text)
+    BisectState(dto.phase, dto.app, dto.candidates, dto.disabledNow, dto.step, dto.culprit)
+}
 
 fun parseDoctor(text: String): List<DoctorCheck> = reading("doctor") {
     json.decodeFromString<List<DoctorCheckDto>>(text).map {

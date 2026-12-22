@@ -702,6 +702,18 @@ fn list_replace_cli_replaces_atomically_and_returns_effective_url() {
 }
 
 #[test]
+fn bisect_status_json_matches_the_protocol_fixture() {
+    let dir = tempfile::tempdir().unwrap();
+    let paths = Paths::new(dir.path());
+    let fixture = include_str!("../../../testdata/protocol/bisect.json");
+    std::fs::write(paths.bisect(), fixture).unwrap();
+    let got: serde_json::Value =
+        serde_json::from_str(&ask(&paths, &["bisect", "status", "--json"], "").unwrap()).unwrap();
+    let expected: serde_json::Value = serde_json::from_str(fixture).unwrap();
+    assert_eq!(got, expected);
+}
+
+#[test]
 fn preset_and_doctor_json_match_the_protocol_fixtures() {
     let dir = tempfile::tempdir().unwrap();
     let paths = Paths::new(dir.path());

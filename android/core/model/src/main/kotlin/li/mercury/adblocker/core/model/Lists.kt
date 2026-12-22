@@ -224,6 +224,16 @@ data class ListPreset(
     val ids: List<String>,
 )
 
+/** A breakage search (`abd bisect ... --json`): halving the enabled lists to find the culprit. */
+data class BisectState(
+    val phase: String,
+    val app: String? = null,
+    val candidates: List<String> = emptyList(),
+    val disabledNow: List<String> = emptyList(),
+    val step: Int = 0,
+    val culprit: String? = null,
+)
+
 /** One local self-test check (`abd doctor --json`); counts let the app word it in its own language. */
 data class DoctorCheck(
     val name: String,

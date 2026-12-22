@@ -29,6 +29,7 @@ import li.mercury.adblocker.core.data.protocol.WorkProfile
 import li.mercury.adblocker.core.data.protocol.encodeRuleTrial
 import li.mercury.adblocker.core.data.protocol.encodeTemporary
 import li.mercury.adblocker.core.data.protocol.parseAllowList
+import li.mercury.adblocker.core.data.protocol.parseBisect
 import li.mercury.adblocker.core.data.protocol.parseAppEligibility
 import li.mercury.adblocker.core.data.protocol.parseAppSelections
 import li.mercury.adblocker.core.data.protocol.parseApps
@@ -61,6 +62,7 @@ import li.mercury.adblocker.core.data.transport.RootTransport
 import li.mercury.adblocker.core.data.transport.TransportSource
 import li.mercury.adblocker.core.model.AppSelections
 import li.mercury.adblocker.core.model.BackupImportSummary
+import li.mercury.adblocker.core.model.BisectState
 import li.mercury.adblocker.core.model.BundledExclusions
 import li.mercury.adblocker.core.model.DaemonStatus
 import li.mercury.adblocker.core.model.DailyStats
@@ -128,6 +130,21 @@ interface AbdClient {
 
     /** The local self-test checks. */
     suspend fun doctor(): List<DoctorCheck> = emptyList()
+
+    /** The breakage search in progress, if any. */
+    suspend fun bisectStatus(): BisectState = BisectState("idle")
+
+    /** Starts halving the enabled lists to find the one breaking [app]. */
+    suspend fun bisectStart(app: String?): BisectState = BisectState("idle")
+
+    /** Answers "does the app work now?" for the current test. */
+    suspend fun bisectAnswer(works: Boolean): BisectState = BisectState("idle")
+
+    /** Ends a found search: disable the culprit, exclude the app, or keep everything. */
+    suspend fun bisectResolve(choice: String): BisectState = BisectState("idle")
+
+    /** Cancels the search and restores the original lists. */
+    suspend fun bisectCancel(): BisectState = BisectState("idle")
 
     suspend fun pinned(packageName: String? = null): List<PinnedHost>
 
@@ -290,6 +307,9 @@ internal class DefaultAbdClient @Inject constructor(
         writes.mutex.withLock { abd(*args, label = label, input = input) }
     }
 
+    private suspend fun writeText(vararg args: String, label: String): String =
+        writes.mutex.withLock { abd(*args, label = label) }
+
     override suspend fun status() = parseStatus(abd("status", "--json", label = "status"))
 
     override suspend fun appSelections() = parseAppSelections(abd("app", "selections", "--json", label = "app selections"))
@@ -330,6 +350,21 @@ internal class DefaultAbdClient @Inject constructor(
     override suspend fun applyPreset(name: String) = write("preset", "apply", name, label = "preset apply")
 
     override suspend fun doctor() = parseDoctor(abd("doctor", "--json", label = "doctor"))
+
+    override suspend fun bisectStatus() = parseBisect(abd("bisect", "status", "--json", label = "bisect status"))
+
+    override suspend fun bisectStart(app: String?): BisectState {
+        val args = listOf("bisect", "start") + listOfNotNull(app?.takeIf { it.isNotBlank() }) + "--json"
+        return parseBisect(writeText(*args.toTypedArray(), label = "bisect start"))
+    }
+
+    override suspend fun bisectAnswer(works: Boolean) =
+        parseBisect(writeText("bisect", "answer", if (works) "works" else "broken", "--json", label = "bisect answer"))
+
+    override suspend fun bisectResolve(choice: String) =
+        parseBisect(writeText("bisect", "resolve", choice, "--json", label = "bisect resolve"))
+
+    override suspend fun bisectCancel() = parseBisect(writeText("bisect", "cancel", "--json", label = "bisect cancel"))
 
     override suspend fun pinned(packageName: String?) = parsePinned(abd(*(listOf("pinned", "--json") + listOfNotNull(packageName)).toTypedArray(), label = "pinned"))
 

@@ -81,6 +81,10 @@ impl Paths {
     pub fn list_info(&self) -> PathBuf {
         self.0.join("list-info")
     }
+    /// The breakage search in progress: the app named and the lists.
+    pub fn bisect(&self) -> PathBuf {
+        self.0.join("bisect")
+    }
     /// Until when filtering is paused, for every app or for some.
     pub fn pauses(&self) -> PathBuf {
         self.0.join("pauses")

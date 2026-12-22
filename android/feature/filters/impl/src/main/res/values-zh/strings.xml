@@ -229,7 +229,7 @@
     <string name="feature_filters_doctor_unavailable">自检需要更新的过滤服务。</string>
     <string name="feature_filters_doctor_daemon_ok">过滤正在运行</string>
     <string name="feature_filters_doctor_daemon_fail">过滤未运行——流量未经滤直接通过</string>
-    <string name="feature_filters_doctor_lists">已开启 %1$d 个列表，%2$d 个有错误</string>
+    <string name="feature_filters_doctor_lists">%1$d 个列表，%2$d 个错误</string>
     <string name="feature_filters_doctor_lists_none">没有开启的列表</string>
     <string name="feature_filters_doctor_fresh_ok">列表是最新的</string>
     <plurals name="feature_filters_doctor_fresh_fail">
@@ -237,6 +237,19 @@
     </plurals>
     <string name="feature_filters_doctor_pauses_ok">没有全局暂停</string>
     <string name="feature_filters_doctor_pauses_fail">所有应用的过滤都已暂停</string>
+    <string name="feature_filters_bisect_header">应用坏了</string>
+    <string name="feature_filters_bisect_supporting">找出弄坏应用的列表：每次关闭一半嫌疑列表，由你确认应用是否恢复。取消时会恢复原有列表。</string>
+    <string name="feature_filters_bisect_app_hint">出问题应用的包名（可选）</string>
+    <string name="feature_filters_bisect_start">开始查找</string>
+    <string name="feature_filters_bisect_step">第 %1$d 步：已关闭 %3$d 个嫌疑列表中的 %2$d 个。试试应用——恢复了吗？</string>
+    <string name="feature_filters_bisect_works">恢复了</string>
+    <string name="feature_filters_bisect_broken">还是坏的</string>
+    <string name="feature_filters_bisect_found">罪魁祸首是 %1$s。现在只有它被关闭；选择要保留什么。</string>
+    <string name="feature_filters_bisect_disable">保持关闭</string>
+    <string name="feature_filters_bisect_exclude">改为排除该应用</string>
+    <string name="feature_filters_bisect_keep">恢复全部</string>
+    <string name="feature_filters_bisect_none">不是单个列表的问题。原有列表已恢复。</string>
+    <string name="feature_filters_bisect_unavailable">查找功能需要更新的过滤服务。</string>
     <string name="feature_filters_attention_header">需要留意</string>
     <string name="feature_filters_attention_error">上次更新失败</string>
     <string name="feature_filters_attention_pending">尚未下载</string>

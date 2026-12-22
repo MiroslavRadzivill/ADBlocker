@@ -24,6 +24,7 @@
 mod allow;
 mod app;
 mod backup;
+mod bisect;
 mod dns;
 mod doctor;
 mod https_exclusion;
@@ -238,6 +239,7 @@ pub(crate) fn run_with_defaults(
         ["stealth", ..] => stealth::run,
         ["preset", ..] => preset::run,
         ["doctor", ..] => doctor::run,
+        ["bisect", ..] => bisect::run,
         ["report", ..] => report::run,
         ["userscript" | "userscripts", ..] => userscript::run,
         ["status" | "overview" | "stats" | "check" | "pinned", ..] => query::run,

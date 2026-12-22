@@ -202,7 +202,7 @@ Run the last line after a change to `abd/src/rules.rs`, `abd/src/trust.rs`,
 - So do the other files there that name an app or a host: `apps` (chosen apps,
   profile serials, and personal exclusions for All apps), `app-policy` (per-app
   HTTPS and cosmetic overrides), `pauses` (the apps
-  the user paused), `allow` (the hosts the user trusts), `https-exclusions`
+  the user paused), `bisect` (the app and lists of a breakage search in progress), `allow` (the hosts the user trusts), `https-exclusions`
   (hosts excluded from or forced into HTTPS decryption), `dns` (upstream DNS
   server, bootstrap IPs, block response mode, CNAME uncloaking and Root DoT
   fallback settings), `stealth` (opt-in HTTP tracking protection switches, naming

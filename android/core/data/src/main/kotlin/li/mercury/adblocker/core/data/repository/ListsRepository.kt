@@ -47,6 +47,7 @@ import li.mercury.adblocker.core.data.AbdClient
 import li.mercury.adblocker.core.data.AbdException
 import li.mercury.adblocker.core.data.fixedAbdClient
 import li.mercury.adblocker.core.data.transport.RootTransport
+import li.mercury.adblocker.core.model.BisectState
 import li.mercury.adblocker.core.model.DoctorCheck
 import li.mercury.adblocker.core.model.FilterList
 import li.mercury.adblocker.core.model.ListPreset
@@ -86,6 +87,16 @@ interface ListsRepository {
 
     /** The local self-test checks. */
     suspend fun doctor(): List<DoctorCheck> = emptyList()
+
+    suspend fun bisectStatus(): BisectState = BisectState("idle")
+
+    suspend fun bisectStart(app: String?): BisectState = BisectState("idle")
+
+    suspend fun bisectAnswer(works: Boolean): BisectState = BisectState("idle")
+
+    suspend fun bisectResolve(choice: String): BisectState = BisectState("idle")
+
+    suspend fun bisectCancel(): BisectState = BisectState("idle")
 
     /** Whether a list update runs in the app, whoever started it: the background update, Filters, onboarding or the Overview. */
     val updating: StateFlow<Boolean>
@@ -245,6 +256,16 @@ internal class AbdListsRepository(
     override suspend fun applyPreset(name: String) = changes.changing { abd.applyPreset(name) }
 
     override suspend fun doctor(): List<DoctorCheck> = abd.doctor()
+
+    override suspend fun bisectStatus(): BisectState = abd.bisectStatus()
+
+    override suspend fun bisectStart(app: String?): BisectState = changes.changing { abd.bisectStart(app) }
+
+    override suspend fun bisectAnswer(works: Boolean): BisectState = changes.changing { abd.bisectAnswer(works) }
+
+    override suspend fun bisectResolve(choice: String): BisectState = changes.changing { abd.bisectResolve(choice) }
+
+    override suspend fun bisectCancel(): BisectState = changes.changing { abd.bisectCancel() }
 
     override suspend fun setEnabled(url: String, enabled: Boolean) = changes.changing { abd.setListEnabled(url, enabled) }
 

@@ -50,6 +50,7 @@ import li.mercury.adblocker.core.data.repository.httpsExclusionOf
 import li.mercury.adblocker.core.data.repository.isSingleHttpsUrl
 import li.mercury.adblocker.core.data.toLoadFailure
 import li.mercury.adblocker.core.model.BundledExclusions
+import li.mercury.adblocker.core.model.BisectState
 import li.mercury.adblocker.core.model.DoctorCheck
 import li.mercury.adblocker.core.model.FilterList
 import li.mercury.adblocker.core.model.ListPreset
@@ -81,6 +82,9 @@ data class FiltersUiState(
     val applyingPreset: String? = null,
     /** The last self-test the user ran; null until they run one. */
     val doctor: ReadState<List<DoctorCheck>>? = null,
+    /** The breakage search; unavailable with an older filtering service. */
+    val bisect: ReadState<BisectState> = ReadState.Pending,
+    val bisectBusy: Boolean = false,
     /** While an update runs: the state of each list, by address. */
     val updating: Map<String, ListUpdateState>? = null,
     val userRules: String = "",
@@ -156,6 +160,7 @@ class FiltersViewModel @Inject constructor(
             val trusted = rules.trustedSites()
             val httpsExclusions = readSection { rules.httpsExclusions() }
             val presets = readSection { listsRepository.presets() }
+            val bisect = readSection { listsRepository.bisectStatus() }
             val bundledSummary = readSection { rules.bundledHttpsExclusions() }
             state.update {
                 val filteredBundled = if (it.bundledQuery.isBlank() && it.bundledSource == null) bundledSummary else it.bundledExclusions
@@ -168,6 +173,7 @@ class FiltersViewModel @Inject constructor(
                     trusted = trusted,
                     httpsExclusions = httpsExclusions,
                     presets = presets,
+                    bisect = bisect,
                     bundledExclusionsSummary = bundledSummary,
                     bundledExclusions = filteredBundled,
                 )
@@ -238,6 +244,21 @@ class FiltersViewModel @Inject constructor(
         viewModelScope.launch {
             val result = readSection { listsRepository.doctor() }
             state.update { it.copy(doctor = result) }
+        }
+    }
+
+    /** One explicit step of the breakage search; lists are re-read after it. */
+    fun bisect(block: suspend ListsRepository.() -> BisectState) {
+        if (state.value.bisectBusy) return
+        state.update { it.copy(bisectBusy = true) }
+        act {
+            try {
+                val result = listsRepository.block()
+                val lists = suspendRunCatching("bisect readback") { listsRepository.lists() }.getOrNull()
+                state.update { it.copy(bisect = ReadState.Available(result), lists = lists ?: it.lists) }
+            } finally {
+                state.update { it.copy(bisectBusy = false) }
+            }
         }
     }
 

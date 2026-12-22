@@ -31,6 +31,7 @@ commit.
 | `lists.json` | `abd lists --json` | One list disabled, one that failed |
 | `presets.json` | `abd preset list --json` | Opt-in presets with nothing downloaded yet |
 | `doctor.json` | `abd doctor --json` | No daemon; the default lists enabled, none downloaded |
+| `bisect.json` | `abd bisect status --json` | A breakage search mid-test; idle prints only `phase` |
 | `list-replace.json` | `abd list replace <old> <new> [--disabled] --json` | Effective subscription URL after replacing an address |
 | `update.jsonl` | `abd update --json` | One event a line |
 | `pinned.json` | `abd pinned --json` | |

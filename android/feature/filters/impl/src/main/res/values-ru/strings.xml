@@ -262,7 +262,7 @@
     <string name="feature_filters_doctor_unavailable">Для самопроверки нужна более новая служба фильтрации.</string>
     <string name="feature_filters_doctor_daemon_ok">Фильтрация работает</string>
     <string name="feature_filters_doctor_daemon_fail">Фильтрация не работает — трафик идёт без фильтрации</string>
-    <string name="feature_filters_doctor_lists">Списков включено: %1$d, с ошибками: %2$d</string>
+    <string name="feature_filters_doctor_lists">Списков: %1$d, ошибок: %2$d</string>
     <string name="feature_filters_doctor_lists_none">Ни один список не включён</string>
     <string name="feature_filters_doctor_fresh_ok">Списки обновлены</string>
     <plurals name="feature_filters_doctor_fresh_fail">
@@ -273,6 +273,19 @@
     </plurals>
     <string name="feature_filters_doctor_pauses_ok">Общей паузы нет</string>
     <string name="feature_filters_doctor_pauses_fail">Фильтрация на паузе для всех приложений</string>
+    <string name="feature_filters_bisect_header">Сломалось</string>
+    <string name="feature_filters_bisect_supporting">Находит список, который ломает приложение: половина подозреваемых отключается по очереди, а ты говоришь, заработало ли. При отмене списки вернутся как были.</string>
+    <string name="feature_filters_bisect_app_hint">Пакет сломанного приложения (необязательно)</string>
+    <string name="feature_filters_bisect_start">Начать поиск</string>
+    <string name="feature_filters_bisect_step">Шаг %1$d: отключено %2$d из %3$d подозреваемых. Проверь приложение — заработало?</string>
+    <string name="feature_filters_bisect_works">Заработало</string>
+    <string name="feature_filters_bisect_broken">Всё ещё сломано</string>
+    <string name="feature_filters_bisect_found">Виновник — %1$s. Сейчас отключён только он; выбери, что оставить.</string>
+    <string name="feature_filters_bisect_disable">Оставить отключённым</string>
+    <string name="feature_filters_bisect_exclude">Вместо этого исключить приложение</string>
+    <string name="feature_filters_bisect_keep">Вернуть всё как было</string>
+    <string name="feature_filters_bisect_none">Один список не виноват. Твои списки восстановлены.</string>
+    <string name="feature_filters_bisect_unavailable">Для поиска виновника нужна более новая служба фильтрации.</string>
     <string name="feature_filters_attention_header">Требуют внимания</string>
     <string name="feature_filters_attention_error">Последнее обновление не удалось</string>
     <string name="feature_filters_attention_pending">Ещё не скачан</string>

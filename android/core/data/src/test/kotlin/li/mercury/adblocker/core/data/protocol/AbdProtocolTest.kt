@@ -360,6 +360,14 @@ class AbdProtocolTest {
         assertEquals(0, checks[1].errors)
         assertEquals(5, checks[2].stale)
         assertNull(checks[0].enabled)
+
+        val bisect = parseBisect(case("bisect.json"))
+        assertEquals("testing", bisect.phase)
+        assertEquals("com.example.app", bisect.app)
+        assertEquals(2, bisect.candidates.size)
+        assertEquals(listOf("https://example.com/a.txt"), bisect.disabledNow)
+        assertEquals(1, bisect.step)
+        assertNull(bisect.culprit)
     }
 
     @Test

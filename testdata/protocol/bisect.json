@@ -1,0 +1,1 @@
+{"app":"com.example.app","candidates":["https://example.com/a.txt","https://example.com/b.txt"],"confirming":false,"culprit":null,"disabled_now":["https://example.com/a.txt"],"original":["https://example.com/a.txt","https://example.com/b.txt"],"phase":"testing","step":1}
