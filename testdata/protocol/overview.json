@@ -1,6 +1,7 @@
 {
   "status": {
     "running": true,
+    "health": "running",
     "pid": 4242,
     "started": 1763538000,
     "version": "v0.2.0",
