@@ -107,6 +107,16 @@ impl<'a> Question<'a> {
         self.name
     }
 
+    pub fn flags(&self) -> u16 {
+        self.flags
+    }
+
+    /// Where the question ends in its message: anything after it is
+    /// additional data, such as an EDNS OPT record.
+    pub fn end(&self) -> usize {
+        HEADER + self.wire.len()
+    }
+
     pub fn kind(&self) -> u16 {
         self.kind
     }
@@ -295,6 +305,117 @@ pub fn zero_ttls(reply: &mut [u8]) {
         }
         if rtype != OPT {
             reply[next + 4..next + 8].copy_from_slice(&[0; 4]);
+        }
+        pos = end;
+    }
+}
+
+/// What an upstream reply says about how long it may be kept.
+pub(crate) struct ReplyInfo {
+    pub rcode: u16,
+    pub truncated: bool,
+    pub answers: usize,
+    /// The shortest lifetime among the answer records, if there are any.
+    pub min_answer_ttl: Option<u32>,
+    /// The lifetime of the authority SOA record of a negative reply.
+    pub soa_ttl: Option<u32>,
+}
+
+const SOA: u16 = 6;
+
+/// Reads the lifetimes of `reply`; none when it is not a well-formed
+/// response whose records can all be walked.
+pub(crate) fn reply_info(reply: &[u8]) -> Option<ReplyInfo> {
+    let header = reply.get(..HEADER)?;
+    let flags = u16::from_be_bytes([header[2], header[3]]);
+    if flags & QR == 0 {
+        return None;
+    }
+    let counts = [
+        usize::from(u16::from_be_bytes([header[4], header[5]])),
+        usize::from(u16::from_be_bytes([header[6], header[7]])),
+        usize::from(u16::from_be_bytes([header[8], header[9]])),
+        usize::from(u16::from_be_bytes([header[10], header[11]])),
+    ];
+    let mut pos = HEADER;
+    for _ in 0..counts[0] {
+        pos = skip_name(reply, pos)?.checked_add(4)?;
+        if pos > reply.len() {
+            return None;
+        }
+    }
+    let mut info = ReplyInfo {
+        rcode: flags & 0x0f,
+        truncated: flags & TC != 0,
+        answers: counts[1],
+        min_answer_ttl: None,
+        soa_ttl: None,
+    };
+    for (section, &count) in counts.iter().enumerate().skip(1) {
+        for _ in 0..count {
+            let next = skip_name(reply, pos)?;
+            let rr = reply.get(next..next + 10)?;
+            let rtype = u16::from_be_bytes([rr[0], rr[1]]);
+            let ttl = u32::from_be_bytes(rr[4..8].try_into().ok()?);
+            let rdlen = usize::from(u16::from_be_bytes([rr[8], rr[9]]));
+            let end = next.checked_add(10)?.checked_add(rdlen)?;
+            if end > reply.len() {
+                return None;
+            }
+            match (section, rtype) {
+                (1, _) if rtype != OPT => {
+                    info.min_answer_ttl = Some(info.min_answer_ttl.map_or(ttl, |min| min.min(ttl)));
+                }
+                (2, SOA) => info.soa_ttl = Some(ttl),
+                _ => {}
+            }
+            pos = end;
+        }
+    }
+    Some(info)
+}
+
+/// Ages every non-OPT record of `reply` by `seconds`, so a kept answer
+/// does not claim a lifetime it has already spent.
+pub(crate) fn age_reply(reply: &mut [u8], seconds: u32) {
+    if seconds == 0 {
+        return;
+    }
+    let Some(header) = reply.get(..HEADER) else {
+        return;
+    };
+    let qd = u16::from_be_bytes([header[4], header[5]]);
+    let rr_total = usize::from(u16::from_be_bytes([header[6], header[7]]))
+        + usize::from(u16::from_be_bytes([header[8], header[9]]))
+        + usize::from(u16::from_be_bytes([header[10], header[11]]));
+    let mut pos = HEADER;
+    for _ in 0..qd {
+        let Some(next) = skip_name(reply, pos) else {
+            return;
+        };
+        pos = next.saturating_add(4);
+        if pos > reply.len() {
+            return;
+        }
+    }
+    for _ in 0..rr_total {
+        let Some(next) = skip_name(reply, pos) else {
+            return;
+        };
+        if next + 10 > reply.len() {
+            return;
+        }
+        let rtype = u16::from_be_bytes([reply[next], reply[next + 1]]);
+        let rdlen = usize::from(u16::from_be_bytes([reply[next + 8], reply[next + 9]]));
+        let Some(end) = next.checked_add(10).and_then(|p| p.checked_add(rdlen)) else {
+            return;
+        };
+        if end > reply.len() {
+            return;
+        }
+        if rtype != OPT {
+            let ttl = u32::from_be_bytes(reply[next + 4..next + 8].try_into().unwrap());
+            reply[next + 4..next + 8].copy_from_slice(&ttl.saturating_sub(seconds).to_be_bytes());
         }
         pos = end;
     }

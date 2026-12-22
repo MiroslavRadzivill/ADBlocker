@@ -79,39 +79,78 @@ impl<'a> SeenAnchors<'a> {
 
 /// Host verdicts already judged by this generation of the rules. The
 /// cache lives and dies with its `Filters`, so a new generation can
-/// never serve a verdict of the old one. Bounded: the least recently
-/// used entry goes when it is full.
+/// never serve a verdict of the old one. Bounded: verdicts are kept in
+/// two halves, the older dropped whole when the newer fills, so no
+/// lookup or eviction scans the cache. A hit in the older half is
+/// promoted, which keeps what repeats. Keys are borrowed on lookup:
+/// a hit allocates nothing.
 #[derive(Default)]
 pub(crate) struct VerdictCache {
-    entries: HashMap<(Option<String>, String, u8), (bool, u64)>,
-    tick: u64,
+    current: Verdicts,
+    previous: Verdicts,
 }
 
 const MAX_VERDICTS: usize = 4096;
+/// The verdict kinds `AppFilters::cached` distinguishes.
+const VERDICT_KINDS: usize = 4;
 
-impl VerdictCache {
-    fn get(&mut self, key: &(Option<String>, String, u8)) -> Option<bool> {
-        self.tick += 1;
-        let tick = self.tick;
-        self.entries.get_mut(key).map(|(verdict, used)| {
-            *used = tick;
-            *verdict
-        })
+type HostVerdicts = HashMap<Box<str>, [Option<bool>; VERDICT_KINDS]>;
+
+#[derive(Default)]
+struct Verdicts {
+    shared: HostVerdicts,
+    by_app: HashMap<Box<str>, HostVerdicts>,
+    len: usize,
+}
+
+impl Verdicts {
+    fn get(&self, app: Option<&str>, host: &str, kind: u8) -> Option<bool> {
+        let kinds = match app {
+            Some(app) => self.by_app.get(app)?.get(host)?,
+            None => self.shared.get(host)?,
+        };
+        kinds[usize::from(kind)]
     }
 
-    fn put(&mut self, key: (Option<String>, String, u8), verdict: bool) {
-        if self.entries.len() >= MAX_VERDICTS
-            && !self.entries.contains_key(&key)
-            && let Some(oldest) = self
-                .entries
-                .iter()
-                .min_by_key(|(_, (_, used))| *used)
-                .map(|(key, _)| key.clone())
-        {
-            self.entries.remove(&oldest);
+    fn put(&mut self, app: Option<&str>, host: &str, kind: u8, verdict: bool) {
+        let kinds = match app {
+            Some(app) => self
+                .by_app
+                .entry(app.into())
+                .or_default()
+                .entry(host.into())
+                .or_insert([None; VERDICT_KINDS]),
+            None => self
+                .shared
+                .entry(host.into())
+                .or_insert([None; VERDICT_KINDS]),
+        };
+        if kinds[usize::from(kind)].replace(verdict).is_none() {
+            self.len += 1;
         }
-        self.tick += 1;
-        self.entries.insert(key, (verdict, self.tick));
+    }
+}
+
+impl VerdictCache {
+    fn get(&mut self, app: Option<&str>, host: &str, kind: u8) -> Option<bool> {
+        if let Some(verdict) = self.current.get(app, host, kind) {
+            return Some(verdict);
+        }
+        let verdict = self.previous.get(app, host, kind)?;
+        self.put(app, host, kind, verdict);
+        Some(verdict)
+    }
+
+    fn put(&mut self, app: Option<&str>, host: &str, kind: u8, verdict: bool) {
+        if self.current.len >= MAX_VERDICTS / 2 && self.current.get(app, host, kind).is_none() {
+            self.previous = std::mem::take(&mut self.current);
+        }
+        self.current.put(app, host, kind, verdict);
+    }
+
+    #[cfg(test)]
+    fn len(&self) -> usize {
+        self.current.len + self.previous.len
     }
 }
 
@@ -542,12 +581,21 @@ impl AppFilters<'_> {
         if host.len() > 253 || self.app.is_some_and(|app| app.len() > 128) {
             return judge();
         }
-        let key = (self.app.map(str::to_owned), host.to_owned(), kind);
-        if let Some(verdict) = self.filters.verdicts.lock().unwrap().get(&key) {
+        if let Some(verdict) = self
+            .filters
+            .verdicts
+            .lock()
+            .unwrap()
+            .get(self.app, host, kind)
+        {
             return verdict;
         }
         let verdict = judge();
-        self.filters.verdicts.lock().unwrap().put(key, verdict);
+        self.filters
+            .verdicts
+            .lock()
+            .unwrap()
+            .put(self.app, host, kind, verdict);
         verdict
     }
 

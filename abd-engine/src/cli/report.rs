@@ -50,7 +50,9 @@ pub(super) fn run(
 
 fn host_of(url: &str) -> &str {
     let rest = url.split("://").nth(1).unwrap_or(url);
-    rest.split(['/', '?', '#']).next().unwrap_or(rest)
+    let authority = rest.split(['/', '?', '#']).next().unwrap_or(rest);
+    // Basic-auth credentials are part of the authority, not the host.
+    authority.rsplit('@').next().unwrap_or(authority)
 }
 
 #[cfg(test)]
@@ -64,5 +66,9 @@ mod tests {
             "example.com"
         );
         assert_eq!(host_of("local:my-list"), "local:my-list");
+        assert_eq!(
+            host_of("https://user:pass@example.com:8443/list.txt"),
+            "example.com:8443"
+        );
     }
 }

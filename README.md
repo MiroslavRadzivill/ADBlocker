@@ -215,6 +215,8 @@ and a button opens **Activity**.
   network's resolver by default. In **Settings › DNS**, you can switch to
   DNS-over-TLS (DoT) or DNS-over-HTTPS (DoH) using built-in presets or a custom
   server with bootstrap IPs, verified against Android's system roots.
+  Encrypted answers are cached in memory for their lifetime, per app, so
+  repeated lookups do not wake the network again.
 - **CNAME uncloaking**: Optionally inspects returned CNAME chains and blocks
   responses whose canonical target matches a domain rule, so third-party
   trackers behind first-party subdomains are still blocked.

@@ -18,6 +18,7 @@
 //! routing with `MARK_BYPASS` and VPN mode dials protected sockets outside the
 //! tunnel.
 
+mod cache;
 mod pool;
 
 use std::future::Future;
@@ -41,6 +42,7 @@ use tokio_rustls::TlsConnector;
 use crate::dns;
 use crate::dns_config::{DnsConfig, DnsMode, DohTarget};
 use crate::mitm::Origin;
+use cache::{Begin, Cache, Key};
 use pool::{Idle, Route};
 
 /// Matches Root's total pending DNS capacity so one app's per-UID limit (64)
@@ -59,6 +61,7 @@ pub struct Client {
     dot: OnceLock<Option<TlsConnector>>,
     doh: OnceLock<Option<TlsConnector>>,
     idle: Idle,
+    cache: Cache,
 }
 
 impl Client {
@@ -68,6 +71,7 @@ impl Client {
             dot: OnceLock::new(),
             doh: OnceLock::new(),
             idle: Idle::default(),
+            cache: Cache::default(),
         }
     }
 
@@ -85,6 +89,56 @@ impl Client {
         if request.len() < dns::HEADER || request.len() > MAX_DNS_MESSAGE {
             return None;
         }
+        if cfg.mode == DnsMode::System {
+            return None;
+        }
+        // A kept answer, or the one another lookup of the same
+        // question is fetching now, costs no radio and no permit.
+        let Some(key) = Key::of(cfg, origin, request) else {
+            return self.fetch(cfg, origin, request, &connect).await;
+        };
+        let deadline = Instant::now() + QUERY_TIMEOUT;
+        loop {
+            match self.cache.begin(&key, cfg, request) {
+                Begin::Hit(answer) => return Some(answer),
+                Begin::Lead(lead) => {
+                    let answer = self.fetch(cfg, origin, request, &connect).await;
+                    lead.finish(cfg, answer.as_deref());
+                    return answer;
+                }
+                Begin::Wait(mut waiting) => {
+                    // The leader has its own deadline; waiting past it
+                    // only delays this lookup's own attempt.
+                    let shared = {
+                        let waited = timeout_at(deadline, waiting.wait_for(Option::is_some)).await;
+                        match waited {
+                            Ok(Ok(shared)) => shared.clone(),
+                            Ok(Err(_)) => None,
+                            Err(_) => None,
+                        }
+                    };
+                    if Instant::now() >= deadline && shared.is_none() {
+                        return self.fetch(cfg, origin, request, &connect).await;
+                    }
+                    if let Some(Some(answer)) = shared {
+                        return Some(cache::adapt_shared(&answer, request));
+                    }
+                }
+            }
+        }
+    }
+
+    async fn fetch<F, Fut>(
+        &self,
+        cfg: &Arc<DnsConfig>,
+        origin: Origin,
+        request: &[u8],
+        connect: &F,
+    ) -> Option<Vec<u8>>
+    where
+        F: Fn(SocketAddr) -> Fut,
+        Fut: Future<Output = io::Result<TcpStream>>,
+    {
         let _permit = INFLIGHT.try_acquire().ok()?;
         let (host, port, http) = match cfg.mode {
             DnsMode::System => return None,
@@ -284,7 +338,16 @@ mod tests {
     }
 
     fn sample_query() -> Vec<u8> {
-        let mut bytes = b"\x12\x34\x01\0\0\x01\0\0\0\0\0\0\x03www\x07example\0".to_vec();
+        sample_query_named("www")
+    }
+
+    /// A query for `<label>.example`. Tests of the connection pool ask
+    /// a new name each time, so the answer cache cannot answer for it.
+    fn sample_query_named(label: &str) -> Vec<u8> {
+        let mut bytes = b"\x12\x34\x01\0\0\x01\0\0\0\0\0\0".to_vec();
+        bytes.push(label.len() as u8);
+        bytes.extend_from_slice(label.as_bytes());
+        bytes.extend_from_slice(b"\x07example\0");
         bytes.extend_from_slice(&[0, 1, 0, 1]);
         bytes
     }
@@ -330,8 +393,8 @@ mod tests {
         });
         let cfg = config(DnsMode::Dot, format!("dns.example:{}", addr.port()), addr);
         let client = Client::new(roots);
-        for id in 1..=2 {
-            let mut req = sample_query();
+        for (id, label) in [(1, "www"), (2, "mail")] {
+            let mut req = sample_query_named(label);
             req[0] = id;
             let ans = client
                 .query(&cfg, origin(10001, 0), &req, TcpStream::connect)
@@ -404,8 +467,8 @@ mod tests {
             addr,
         );
         let client = Client::new(roots);
-        for id in 1..=2 {
-            let mut req = sample_query();
+        for (id, label) in [(1, "www"), (2, "mail")] {
+            let mut req = sample_query_named(label);
             req[0] = id;
             let ans = client
                 .query(&cfg, origin(10001, 0), &req, TcpStream::connect)
@@ -453,7 +516,7 @@ mod tests {
             dials.set(dials.get() + 1);
             TcpStream::connect(addr)
         };
-        for (config, owner, expected) in [
+        for (index, (config, owner, expected)) in [
             (&cfg, origin(10001, 1), 1),
             (&cfg, origin(10001, 1), 1),
             (&cfg, origin(10002, 1), 2),
@@ -461,8 +524,11 @@ mod tests {
             (&replacement, origin(10001, 1), 4),
             (&cfg, other, 5),
             (&cfg, origin(10001, 1), 5),
-        ] {
-            let req = sample_query();
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            let req = sample_query_named(&format!("host{index}"));
             let response = client.query(config, owner, &req, connect).await.unwrap();
             assert!(dns::is_answer_to(&req, &response));
             assert_eq!(dials.get(), expected);
@@ -497,6 +563,7 @@ mod tests {
         let held = server.await.unwrap();
         tokio::time::pause();
         let retried = std::cell::Cell::new(None);
+        let req = sample_query_named("mail");
         let query = client.query(&cfg, owner, &req, |target| {
             retried.set(Some((target, Instant::now())));
             std::future::ready(Err(io::ErrorKind::ConnectionRefused.into()))
@@ -521,8 +588,8 @@ mod tests {
                 dials.set(dials.get() + 1);
                 TcpStream::connect(addr)
             };
-            let req = sample_query();
             for attempt in 1..=2 {
+                let req = sample_query_named(&format!("host{attempt}"));
                 let answer = client
                     .query(&cfg, origin(10001, 1), &req, connect)
                     .await
@@ -539,6 +606,80 @@ mod tests {
             }
             server.abort();
         }
+    }
+
+    #[tokio::test]
+    async fn a_repeated_lookup_is_answered_from_the_cache_for_its_own_app_only() {
+        let (server, client, cfg) = dot_server(false).await;
+        let dials = std::cell::Cell::new(0);
+        let connect = |addr: SocketAddr| {
+            dials.set(dials.get() + 1);
+            TcpStream::connect(addr)
+        };
+        let req = sample_query();
+        let answer = client
+            .query(&cfg, origin(10001, 1), &req, connect)
+            .await
+            .unwrap();
+        assert!(dns::is_answer_to(&req, &answer));
+        // Same question, another transaction and name case: kept.
+        let mut again = sample_query_named("WWW");
+        again[0] = 7;
+        let answer = client
+            .query(&cfg, origin(10001, 1), &again, connect)
+            .await
+            .unwrap();
+        assert!(dns::is_answer_to(&again, &answer));
+        assert_eq!(dials.get(), 1);
+        // Another app is never served this app's answer.
+        client
+            .query(&cfg, origin(10002, 1), &req, connect)
+            .await
+            .unwrap();
+        assert_eq!(dials.get(), 2);
+        server.abort();
+    }
+
+    #[tokio::test]
+    async fn concurrent_lookups_of_one_question_share_one_upstream_fetch() {
+        use std::sync::atomic::{AtomicUsize, Ordering};
+        let (acceptor, roots) = test_tls("dns.example");
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let addr = listener.local_addr().unwrap();
+        let server = tokio::spawn(async move {
+            let (tcp, _) = listener.accept().await.unwrap();
+            let mut tls = acceptor.accept(tcp).await.unwrap();
+            let req = dns::read_frame(&mut tls).await.unwrap();
+            tokio::time::sleep(Duration::from_millis(200)).await;
+            let answer = dns::Question::parse(&req, false)
+                .unwrap()
+                .local_answer(300, false);
+            dns::write_frame(&mut tls, &answer).await.unwrap();
+            tls
+        });
+        let cfg = config(DnsMode::Dot, format!("dns.example:{}", addr.port()), addr);
+        let client = Arc::new(Client::new(roots));
+        let dials = Arc::new(AtomicUsize::new(0));
+        let ask = |id: u8| {
+            let (client, cfg, dials) = (client.clone(), cfg.clone(), dials.clone());
+            tokio::spawn(async move {
+                let mut req = sample_query();
+                req[0] = id;
+                let answer = client
+                    .query(&cfg, origin(10001, 1), &req, move |addr| {
+                        dials.fetch_add(1, Ordering::Relaxed);
+                        TcpStream::connect(addr)
+                    })
+                    .await
+                    .unwrap();
+                assert!(dns::is_answer_to(&req, &answer));
+            })
+        };
+        let (first, second) = (ask(1), ask(2));
+        first.await.unwrap();
+        second.await.unwrap();
+        assert_eq!(dials.load(Ordering::Relaxed), 1);
+        drop(server.await.unwrap());
     }
 
     #[tokio::test]

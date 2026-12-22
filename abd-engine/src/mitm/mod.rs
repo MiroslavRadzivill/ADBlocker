@@ -67,7 +67,7 @@ pub use upstream::{Event, Ipv6Health};
 
 /// Where a connection was going, and for whom. There is none but of an
 /// app, and to somewhere else than this device: see [`Origin::of`].
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct Origin {
     dst: SocketAddr,
     mark: u32,

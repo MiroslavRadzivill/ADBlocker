@@ -550,7 +550,8 @@ pub struct Rules {
     port: u16,
     block_dot_853: Option<Families>,
     quic_exempt: BTreeSet<u32>,
-    staged_quic_exempt: BTreeSet<u32>,
+    /// The exempt set each family's staged chains carry, one per family.
+    staged_quic_exempt: [BTreeSet<u32>; 2],
 }
 
 impl Rules {
@@ -581,7 +582,7 @@ impl Rules {
             port,
             block_dot_853: None,
             quic_exempt: BTreeSet::new(),
-            staged_quic_exempt: BTreeSet::new(),
+            staged_quic_exempt: [BTreeSet::new(), BTreeSet::new()],
         }
     }
 
@@ -755,7 +756,7 @@ impl Rules {
         if plan.wants(family) {
             if self.bpf.is_some()
                 && before == State::Linked
-                && self.staged_quic_exempt == *plan.quic_exempt
+                && self.staged_quic_exempt[family as usize] == *plan.quic_exempt
             {
                 // Static xt_bpf chains stay intact across UID and DoT updates.
                 *state = State::Linked;
@@ -776,8 +777,9 @@ impl Rules {
                 before == State::Linked,
             )?;
             *state = State::Linked;
-            self.staged_quic_exempt = plan.quic_exempt.clone();
+            self.staged_quic_exempt[family as usize] = plan.quic_exempt.clone();
         } else {
+            self.staged_quic_exempt[family as usize].clear();
             if before != State::Absent {
                 remove_chains(self.tools.as_mut(), family, &CHAINS, JUMPS.iter().rev())?;
                 remove_route(self.tools.as_mut(), family);
@@ -1639,6 +1641,34 @@ mod tests {
             selector.configs.lock().unwrap().get(&xtbpf::CFG_DOT_V4),
             Some(&false)
         );
+    }
+
+    #[test]
+    fn xtbpf_quic_exempt_change_rewrites_the_chains_of_both_families() {
+        let fake = Fake::default();
+        let selector = std::sync::Arc::new(FakeSelector::default());
+        let mut rules = Rules::with(
+            Box::new(fake.clone()),
+            40000,
+            Some(XtBpf::from_selector(selector)),
+        );
+        rules
+            .set(&chosen(), Families::DualStack, Owners::Confirmed)
+            .unwrap();
+        rules.set_quic_exempt(BTreeSet::from([10002]));
+        rules
+            .set(&chosen(), Families::DualStack, Owners::Confirmed)
+            .unwrap();
+        let kernel = fake.0.borrow();
+        for tool in ["iptables", "ip6tables"] {
+            assert!(
+                kernel.staged[tool].contains(&format!(
+                    "-A {QUIC} -m owner --uid-owner 10002-10002 -j RETURN"
+                )),
+                "{tool} kept the old QUIC chain: {}",
+                kernel.staged[tool]
+            );
+        }
     }
 
     #[test]

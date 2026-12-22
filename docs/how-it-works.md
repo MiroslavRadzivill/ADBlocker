@@ -131,6 +131,14 @@ bootstrap IPs. All addresses share a five-second deadline for one query.
 The resolver can keep up to 16 idle encrypted connections for ten seconds.
 Each connection serves one query at a time and stays with the same app UID,
 network mark, original destination, upstream address and DNS configuration.
+Encrypted answers are kept in memory for their lifetime — clamped to
+between a minute and an hour, negative answers to between 30 and 120
+seconds, a lifetime of zero obeyed — for the same app UID, network mark,
+original destination and DNS configuration only, at most 2048 of them;
+concurrent lookups of one question share one upstream fetch. The rules
+still judge every lookup first, and a kept answer is checked for CNAME
+cloaking again on its way out. Plain lookups are never cached here: they
+go to the network's resolver unchanged.
 With CNAME uncloaking enabled, the daemon checks CNAME
 targets in the upstream answer against active domain rules and returns a
 blocked reply if a canonical target is blocked. For plain upstreams, the
