@@ -139,9 +139,21 @@ impl<'a> Reconciler<'a> {
         paused: usize,
     ) -> Result<()> {
         let block_dot_853 = self.ctx.dns_config().block_dot_853;
+        let policies = self.ctx.selection.app_policies.read().unwrap().clone();
+        let quic_exempt: BTreeSet<u32> = self
+            .ctx
+            .selection
+            .apps
+            .read()
+            .unwrap()
+            .iter()
+            .filter(|(_, identity)| policies.quic_allowed(identity))
+            .map(|(uid, _)| *uid)
+            .collect();
         let applied = set_capture(&self.ctx.selection.apps, |uids| {
             tokio::task::block_in_place(|| {
                 self.rules.set_block_dot_853(block_dot_853);
+                self.rules.set_quic_exempt(quic_exempt.clone());
                 self.rules.set(uids, families, owners)
             })
         });

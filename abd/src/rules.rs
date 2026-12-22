@@ -264,6 +264,7 @@ fn chains(
     family: Family,
     port: u16,
     ranges: &[(u32, u32)],
+    quic_exempt: &[(u32, u32)],
     block_dot_853: bool,
     use_bpf: bool,
 ) -> String {
@@ -311,7 +312,15 @@ fn chains(
         lo = family.loopback(),
     )
     .unwrap();
-    append_filter_table(&mut text, family, ranges, block_dot_853, use_bpf, &gate);
+    append_filter_table(
+        &mut text,
+        family,
+        ranges,
+        quic_exempt,
+        block_dot_853,
+        use_bpf,
+        &gate,
+    );
     text
 }
 
@@ -319,6 +328,7 @@ fn append_filter_table(
     text: &mut String,
     family: Family,
     ranges: &[(u32, u32)],
+    quic_exempt: &[(u32, u32)],
     block_dot_853: bool,
     use_bpf: bool,
     gate: &str,
@@ -330,6 +340,15 @@ fn append_filter_table(
     writeln!(text, "-A {QUIC} -m mark --mark {bypass} -j RETURN").unwrap();
     for net in family.local() {
         writeln!(text, "-A {QUIC} -d {net} -j RETURN").unwrap();
+    }
+    // Apps the user let use QUIC leave the chain before the refusal,
+    // whichever matcher refuses the rest.
+    for &(start, end) in quic_exempt {
+        writeln!(
+            text,
+            "-A {QUIC} -m owner --uid-owner {start}-{end} -j RETURN"
+        )
+        .unwrap();
     }
     let unreachable = match family {
         Family::V4 => "icmp-port-unreachable",
@@ -454,6 +473,7 @@ pub enum Owners {
 
 struct Active {
     uids: BTreeSet<u32>,
+    quic_exempt: BTreeSet<u32>,
     families: Families,
     block_dot_853: Option<Families>,
 }
@@ -466,6 +486,7 @@ enum Capture {
 
 struct Plan<'a> {
     uids: &'a BTreeSet<u32>,
+    quic_exempt: &'a BTreeSet<u32>,
     families: Families,
     block_dot_853: Option<Families>,
     capture: Capture,
@@ -475,12 +496,14 @@ impl<'a> Plan<'a> {
     fn new(
         active: Option<&Active>,
         uids: &'a BTreeSet<u32>,
+        quic_exempt: &'a BTreeSet<u32>,
         families: Families,
         owners: Owners,
         block_dot_853: Option<Families>,
     ) -> Option<Self> {
         if active.is_some_and(|old| {
             old.uids == *uids
+                && old.quic_exempt == *quic_exempt
                 && old.families == families
                 && old.block_dot_853 == block_dot_853
                 && (owners == Owners::Confirmed || uids.is_empty())
@@ -497,6 +520,7 @@ impl<'a> Plan<'a> {
         };
         Some(Self {
             uids,
+            quic_exempt,
             families,
             block_dot_853,
             capture,
@@ -525,6 +549,8 @@ pub struct Rules {
     state: [State; 2],
     port: u16,
     block_dot_853: Option<Families>,
+    quic_exempt: BTreeSet<u32>,
+    staged_quic_exempt: BTreeSet<u32>,
 }
 
 impl Rules {
@@ -554,6 +580,8 @@ impl Rules {
             state: [State::Unknown; 2],
             port,
             block_dot_853: None,
+            quic_exempt: BTreeSet::new(),
+            staged_quic_exempt: BTreeSet::new(),
         }
     }
 
@@ -561,6 +589,12 @@ impl Rules {
     /// Private DNS / DoT) for active app UIDs under the fail-open quota gate.
     pub fn set_block_dot_853(&mut self, families: Option<Families>) {
         self.block_dot_853 = families;
+    }
+
+    /// UIDs whose QUIC the user let through: their UDP 443 is not
+    /// refused, so it is also not filtered. Empty by default.
+    pub fn set_quic_exempt(&mut self, uids: BTreeSet<u32>) {
+        self.quic_exempt = uids;
     }
 
     pub fn using_bpf(&self) -> bool {
@@ -596,8 +630,15 @@ impl Rules {
             self.disable_bpf()?;
         }
         let block_dot_853 = self.block_dot_853;
-        let Some(plan) = Plan::new(self.active.as_ref(), uids, families, owners, block_dot_853)
-        else {
+        let quic_exempt = self.quic_exempt.clone();
+        let Some(plan) = Plan::new(
+            self.active.as_ref(),
+            uids,
+            &quic_exempt,
+            families,
+            owners,
+            block_dot_853,
+        ) else {
             return Ok(());
         };
         self.active = None;
@@ -623,6 +664,7 @@ impl Rules {
         }
         self.active = Some(Active {
             uids: uids.clone(),
+            quic_exempt: quic_exempt.clone(),
             families,
             block_dot_853: active_dot,
         });
@@ -711,7 +753,10 @@ impl Rules {
         let state = &mut self.state[family as usize];
         let before = std::mem::replace(state, State::Unknown);
         if plan.wants(family) {
-            if self.bpf.is_some() && before == State::Linked {
+            if self.bpf.is_some()
+                && before == State::Linked
+                && self.staged_quic_exempt == *plan.quic_exempt
+            {
                 // Static xt_bpf chains stay intact across UID and DoT updates.
                 *state = State::Linked;
                 return Ok(());
@@ -723,6 +768,7 @@ impl Rules {
                     family,
                     self.port,
                     ranges,
+                    &uid_ranges(plan.quic_exempt),
                     plan.reject_dot(family),
                     self.bpf.is_some(),
                 ),
@@ -730,6 +776,7 @@ impl Rules {
                 before == State::Linked,
             )?;
             *state = State::Linked;
+            self.staged_quic_exempt = plan.quic_exempt.clone();
         } else {
             if before != State::Absent {
                 remove_chains(self.tools.as_mut(), family, &CHAINS, JUMPS.iter().rev())?;
@@ -1026,7 +1073,7 @@ mod tests {
                 (u32::MAX, u32::MAX)
             ]
         );
-        let text = chains(Family::V6, 40000, &uid_ranges(&uids), false, false);
+        let text = chains(Family::V6, 40000, &uid_ranges(&uids), &[], false, false);
         assert_eq!(text.matches(&format!("-g {MARK}")).count(), 4);
         assert!(text.contains(&format!("--uid-owner 10001-10002 -g {MARK}")));
         assert!(text.contains("-j TPROXY --on-ip ::1 --on-port 40000"));
@@ -1034,11 +1081,30 @@ mod tests {
     }
 
     #[test]
+    fn quic_exempt_apps_leave_the_chain_before_the_refusal() {
+        let text = chains(
+            Family::V4,
+            40000,
+            &uid_ranges(&chosen()),
+            &[(10002, 10002)],
+            false,
+            true,
+        );
+        let exempt = text
+            .find(&format!(
+                "-A {QUIC} -m owner --uid-owner 10002-10002 -j RETURN"
+            ))
+            .unwrap();
+        let refuse = text.find("-j REJECT").unwrap();
+        assert!(exempt < refuse);
+    }
+
+    #[test]
     fn tcp_marking_requires_the_gate_and_a_nonloopback_route() {
         let mark = JUMPS.iter().find(|jump| jump.chain == OUT).unwrap();
         assert_eq!(mark.from, "OUTPUT");
         assert!(mark.packets.starts_with(&["!", "-o", "lo", "-p", "tcp"]));
-        let text = chains(Family::V4, 40000, &uid_ranges(&chosen()), false, false);
+        let text = chains(Family::V4, 40000, &uid_ranges(&chosen()), &[], false, false);
         let gate = format!("-m quota2 --name {GATE_NAME} --quota 0 --packets --no-change");
         let marking = text.lines().find(|line| line.contains("-j MARK")).unwrap();
         assert!(marking.contains(&gate));
@@ -1223,7 +1289,7 @@ mod tests {
         assert_eq!(guard.packets, ["!", "-o", "lo", "-p", "tcp"]);
         let ours = format!("{MARK_CAPTURE:#x}/{:#x}", MARK_CAPTURE | MARK_BYPASS);
         for family in Family::BOTH {
-            let text = chains(family, 40000, &uid_ranges(&chosen()), false, false);
+            let text = chains(family, 40000, &uid_ranges(&chosen()), &[], false, false);
             assert!(text.contains(&format!("-A {GUARD} -m mark --mark {ours} -j DROP")));
         }
     }
