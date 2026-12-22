@@ -76,6 +76,7 @@
     <string name="feature_overview_service_running">Работает</string>
     <string name="feature_overview_service_running_since">Работает %1$s</string>
     <string name="feature_overview_service_stopped">Не запущена</string>
+    <string name="feature_overview_service_starting">Запускается…</string>
     <string name="feature_overview_updating">Обновление режима root…</string>
     <string name="feature_overview_restart_to_update">Перезагрузите устройство, чтобы завершить обновление модуля.</string>
     <string name="feature_overview_module_disabled">Модуль ADBlocker отключен или помечен для удаления в менеджере root. Измените его состояние там.</string>
