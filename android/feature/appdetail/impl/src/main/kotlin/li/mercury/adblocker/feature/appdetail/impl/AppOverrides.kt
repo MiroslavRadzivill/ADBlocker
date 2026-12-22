@@ -37,26 +37,36 @@ internal fun AppOverrides(
     filter: FilteredApp,
     onHttpsChange: (Boolean) -> Unit,
     onCosmeticChange: (Boolean) -> Unit,
+    onQuicChange: (Boolean) -> Unit,
 ) {
     SectionHeader(stringResource(R.string.feature_appdetail_filtering_options))
-    SegmentedGroup(2) { index ->
+    SegmentedGroup(3) { index ->
         if (index == 0) {
             OverrideRow(
                 index = 0,
-                count = 2,
+                count = 3,
                 title = R.string.feature_appdetail_https_filtering,
                 summary = R.string.feature_appdetail_https_filtering_text,
                 checked = filter.httpsEnabled,
                 onChange = onHttpsChange,
             )
-        } else {
+        } else if (index == 1) {
             OverrideRow(
                 index = 1,
-                count = 2,
+                count = 3,
                 title = R.string.feature_appdetail_cosmetic,
                 summary = R.string.feature_appdetail_cosmetic_text,
                 checked = filter.cosmeticEnabled,
                 onChange = onCosmeticChange,
+            )
+        } else {
+            OverrideRow(
+                index = 2,
+                count = 3,
+                title = R.string.feature_appdetail_quic,
+                summary = R.string.feature_appdetail_quic_text,
+                checked = filter.quicAllowed,
+                onChange = onQuicChange,
             )
         }
     }

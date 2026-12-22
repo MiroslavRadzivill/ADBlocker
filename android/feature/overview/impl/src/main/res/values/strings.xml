@@ -77,6 +77,7 @@
     </plurals>
     <string name="feature_overview_service">Filtering service</string>
     <string name="feature_overview_service_running">Running</string>
+    <string name="feature_overview_service_resources">%1$s · %2$d MiB RAM · %3$d s CPU</string>
     <!-- %1$s is the time the filtering service has been running. -->
     <string name="feature_overview_service_running_since">Running for %1$s</string>
     <string name="feature_overview_service_stopped">Not running</string>

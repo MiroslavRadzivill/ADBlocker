@@ -163,6 +163,15 @@ class AppDetailViewModel @AssistedInject constructor(
         act { apps.setAppCosmetic(target(), enabled) }
     }
 
+    fun setQuicAllowed(allowed: Boolean) {
+        loaded.update { current ->
+            val entry = current.state.entry ?: return@update current
+            val filter = entry.filter ?: return@update current
+            current.copy(state = current.state.copy(entry = entry.copy(filter = filter.copy(quicAllowed = allowed))))
+        }
+        act { apps.setAppQuic(target(), allowed) }
+    }
+
     fun pause() {
         val target = target()
         val text = if (loaded.value.state.entry?.app?.isSharedGroup == true) R.string.feature_appdetail_group_paused else R.string.feature_appdetail_paused

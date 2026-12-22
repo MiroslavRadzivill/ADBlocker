@@ -74,6 +74,7 @@
     </plurals>
     <string name="feature_overview_service">Служба фильтрации</string>
     <string name="feature_overview_service_running">Работает</string>
+    <string name="feature_overview_service_resources">%1$s · %2$d МиБ RAM · %3$d с CPU</string>
     <string name="feature_overview_service_running_since">Работает %1$s</string>
     <string name="feature_overview_service_stopped">Не запущена</string>
     <string name="feature_overview_service_starting">Запускается…</string>

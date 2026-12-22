@@ -124,6 +124,7 @@ fun AppDetailScreen(
         onFilterChange = viewModel::setFiltered,
         onHttpsChange = viewModel::setHttpsEnabled,
         onCosmeticChange = viewModel::setCosmeticEnabled,
+        onQuicChange = viewModel::setQuicAllowed,
         onPause = viewModel::pause,
         onResume = viewModel::resume,
         onTogglePins = viewModel::togglePinned,
@@ -156,6 +157,7 @@ internal fun AppDetailScreen(
     onOpenWorkHttps: () -> Unit = {},
     onHttpsChange: (Boolean) -> Unit = {},
     onCosmeticChange: (Boolean) -> Unit = {},
+    onQuicChange: (Boolean) -> Unit = {},
 ) {
     val context = LocalContext.current
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
@@ -196,7 +198,7 @@ internal fun AppDetailScreen(
                 state.loading -> LoadingIndicator()
                 state.failure != null -> FailureView(state.failure, onRetry)
                 state.entry == null -> Placeholder(AdbIcons.Apps, stringResource(R.string.feature_appdetail_not_installed))
-                else -> Details(state, state.entry, onFilterChange, onHttpsChange, onCosmeticChange, onPause, onResume, onTogglePins, onForget, onOpenActivity, onOpenHttps, onOpenWorkHttps)
+                else -> Details(state, state.entry, onFilterChange, onHttpsChange, onCosmeticChange, onQuicChange, onPause, onResume, onTogglePins, onForget, onOpenActivity, onOpenHttps, onOpenWorkHttps)
             }
         }
     }
@@ -209,6 +211,7 @@ private fun Details(
     onFilterChange: (Boolean) -> Unit,
     onHttpsChange: (Boolean) -> Unit,
     onCosmeticChange: (Boolean) -> Unit,
+    onQuicChange: (Boolean) -> Unit,
     onPause: () -> Unit,
     onResume: () -> Unit,
     onTogglePins: () -> Unit,
@@ -260,7 +263,7 @@ private fun Details(
             // Turning filtering on or off brings what limits it, or takes it away.
             RevealNotNull(levelNote(state, entry, onOpenHttps, onOpenWorkHttps)) { Note(it.icon, it.text, it.action, it.onAction) }
             RevealNotNull(entry.filter.takeIf { entry.isFiltered }) { filter ->
-                Column { AppOverrides(filter, onHttpsChange, onCosmeticChange) }
+                Column { AppOverrides(filter, onHttpsChange, onCosmeticChange, onQuicChange) }
             }
         }
         SectionHeader(stringResource(R.string.feature_appdetail_blocked))

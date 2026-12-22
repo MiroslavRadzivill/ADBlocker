@@ -128,6 +128,10 @@ internal fun StatusRows(state: OverviewUiState.Ready, onOpenFilters: () -> Unit,
                             state.status.health == DaemonHealth.Starting -> stringResource(R.string.feature_overview_service_starting)
                             started != null -> stringResource(R.string.feature_overview_service_running_since, started)
                             else -> stringResource(R.string.feature_overview_service_running)
+                        }.let { base ->
+                            state.status.resources?.let { r ->
+                                stringResource(R.string.feature_overview_service_resources, base, r.rssKb / 1024, r.cpuSeconds)
+                            } ?: base
                         },
                     )
                 },
