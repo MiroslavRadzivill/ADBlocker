@@ -16,6 +16,8 @@
 
 package li.mercury.adblocker.core.data.repository
 
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.first
 import li.mercury.adblocker.core.common.PERSONAL_APP_UIDS
 import li.mercury.adblocker.core.common.result.suspendRunCatching
@@ -98,9 +100,15 @@ internal class DefaultAppsRepository @Inject constructor(
     override suspend fun inventory(): AppInventory<AppEntry> = inventory(requested = null)
 
     private suspend fun inventory(requested: AppIdentity?): AppInventory<AppEntry> {
-        val settings = userData.userData.first()
-        val selections = abd.appSelections()
-        val selected = abd.apps().associateBy { it.appKey }
+        // Independent reads: each is a round trip to the daemon, and the
+        // eligibility one below asks Android for every package, which is
+        // slow on some systems. In turn they added up on the first screen.
+        val (settings, selections, selected) = coroutineScope {
+            val settings = async { userData.userData.first() }
+            val selections = async { abd.appSelections() }
+            val selected = async { abd.apps().associateBy { it.appKey } }
+            Triple(settings.await(), selections.await(), selected.await())
+        }
         val rootClient = abd.takeIf { settings.capabilities.managesModule }
         val personal = when {
             requested?.profileSerial != null -> AppInventory(emptyList())
@@ -176,12 +184,19 @@ internal class DefaultAppsRepository @Inject constructor(
         loadApps: suspend () -> List<InstalledApp>,
         vpnGroups: suspend () -> List<SharedUidGroup> = { emptyList() },
     ): AppInventory<InstalledApp> {
-        val eligibility = root?.let { suspendRunCatching { it.appEligibility() }.getOrNull() }
+        // Eligibility asks Android for every package through the daemon;
+        // the local package list does not depend on it, so read both at once.
+        val (eligibility, personalAll) = coroutineScope {
+            val eligibility = async { root?.let { suspendRunCatching { it.appEligibility() }.getOrNull() } }
+            val personal = async { if (requested == null) loadApps() else null }
+            eligibility.await() to personal.await()
+        }
         val groups = (if (root == null) vpnGroups() else eligibility?.groups.orEmpty()).matching(requested)
         val personal = when {
-            requested == null || groups.isNotEmpty() -> loadApps()
-            requested.isSharedGroup -> emptyList()
-            else -> listOfNotNull(installed.app(requested.packageName))
+            personalAll != null -> personalAll
+            groups.isNotEmpty() -> loadApps()
+            requested?.isSharedGroup == true -> emptyList()
+            else -> listOfNotNull(installed.app(checkNotNull(requested).packageName))
         }
         val checked = if (root == null) AppInventory(personal) else withPersonalEligibility(personal, eligibility?.apps)
         return checked.copy(apps = withSharedGroups(checked.apps, groups, selected, requested, profileSerial = null))

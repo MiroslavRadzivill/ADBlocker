@@ -23,6 +23,8 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -279,14 +281,24 @@ class OverviewViewModel @Inject constructor(
     }
 
     private suspend fun read(updating: Boolean): Result<OverviewUiState> = suspendRunCatching("overview") {
-        val (status, summary, subscriptions) = overview.snapshot()
-        val inventory = installed.takeUnless { appsStale }
-            ?: withContext(defaultDispatcher) { apps.inventory() }.also {
-                installed = it
-                appsStale = false
+        // The snapshot, the app inventory and the settings are independent
+        // reads; the inventory alone asks the daemon several times and the
+        // package manager about every app, so waiting for them in turn made
+        // the first screen take as long as all of them together.
+        val (snapshot, inventory, data) = coroutineScope {
+            val snapshot = async { overview.snapshot() }
+            val inventory = async {
+                installed.takeUnless { appsStale }
+                    ?: withContext(defaultDispatcher) { apps.inventory() }.also {
+                        installed = it
+                        appsStale = false
+                    }
             }
+            val data = async { userData.userData.first() }
+            Triple(snapshot.await(), inventory.await(), data.await())
+        }
+        val (status, summary, subscriptions) = snapshot
         val entries = inventory.apps
-        val data = userData.userData.first()
         val dismissed = data.dismissedTips
         val vpnStatus = vpn.status.value
         val downloads = listDownloads(subscriptions, data)
