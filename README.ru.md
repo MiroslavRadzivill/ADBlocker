@@ -1,8 +1,18 @@
 # ADBlocker
 
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/MiroslavRadzivill/ADBlocker?label=Fork%20Release)](https://github.com/MiroslavRadzivill/ADBlocker/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/MiroslavRadzivill/ADBlocker/total?label=Downloads)](https://github.com/MiroslavRadzivill/ADBlocker/releases/latest)
 
 [English](README.md) | [简体中文](README.zh-CN.md) | Русский
+
+> **Форк (`MiroslavRadzivill/ADBlocker`) — [Скачать последний релиз](https://github.com/MiroslavRadzivill/ADBlocker/releases/latest)**
+>
+> Основан на [lihenggui/ADBlocker](https://github.com/lihenggui/ADBlocker) (`0.1.24`). Все улучшения универсальные, ничего не включается принудительно:
+> - **Списки и RU:** добавлены AdGuard Russian, RU AdList, Social Media и URL Tracking (30 списков с русскими описаниями).
+> - **Скорость и батарея:** сжатая загрузка (gzip/brotli), потоковая атомарная пересборка кэша правил, zero-alloc кэш вердиктов, DNS-кэш для DoT/DoH (TTL, NXDOMAIN, склейка одинаковых запросов), параллельная загрузка главного экрана.
+> - **Диагностика и управление:** помощник «Сломалось» (`abd bisect`), `abd doctor`, обезличенный `abd report`, честный статус демона с RAM/CPU, пресеты Light / Balanced / Strict, per-app **«Разрешить QUIC»** (исправлен IPv6).
+> - **Подпись:** релизы подписаны ключом форка (`SHA-256: B9:8B:CA:C7:0D:05:E9:82:2A:70:6C:52:35:C6:1B:3E:19:CF:38:98:CA:65:04:CD:55:6D:4B:F3:08:5E:A1:03`). Перед первой установкой поверх оригинала удалите старую версию.
 
 ADBlocker блокирует рекламу и трекеры в приложениях Android по стандартным
 спискам фильтров браузерных блокировщиков, таким как EasyList, uBlock Origin и
