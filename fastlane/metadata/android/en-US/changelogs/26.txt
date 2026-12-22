@@ -1,0 +1,1 @@
+Fork release based on upstream 0.1.24: Russian filter lists with descriptions, compressed list downloads, lower memory peak, honest daemon status, per-app QUIC allowance, daemon resource use, faster home screen, opt-in Light/Balanced/Strict presets, a self-test and lists needing attention. Signed with the fork key; a clean install is required over debug or upstream builds.
