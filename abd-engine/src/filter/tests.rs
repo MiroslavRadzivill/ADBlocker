@@ -1529,3 +1529,26 @@ mod lists {
         );
     }
 }
+
+#[test]
+fn a_new_generation_does_not_serve_the_old_verdict() {
+    let blocked = filters("||ads.example^\n");
+    assert!(blocked.blocks_host("ads.example"));
+    assert!(blocked.blocks_host("ads.example"));
+    let allowed = filters("||other.example^\n");
+    assert!(!allowed.blocks_host("ads.example"));
+}
+
+#[test]
+fn the_verdict_cache_stays_bounded() {
+    let mut cache = VerdictCache::default();
+    for i in 0..(MAX_VERDICTS + 100) {
+        cache.put((None, format!("host{i}.example"), 0), true);
+    }
+    assert_eq!(cache.entries.len(), MAX_VERDICTS);
+    assert!(
+        cache
+            .get(&(None, format!("host{}.example", MAX_VERDICTS + 99), 0))
+            .is_some()
+    );
+}
