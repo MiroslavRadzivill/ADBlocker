@@ -22,8 +22,9 @@
 //! block can refuse it once the name is known, unless an exception names it.
 
 use std::borrow::Cow;
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::net::SocketAddr;
+use std::sync::Mutex;
 
 use adblock::Engine;
 use adblock::filters::network::{NetworkFilter, NetworkFilterMask as Mask};
@@ -76,8 +77,47 @@ impl<'a> SeenAnchors<'a> {
     }
 }
 
+/// Host verdicts already judged by this generation of the rules. The
+/// cache lives and dies with its `Filters`, so a new generation can
+/// never serve a verdict of the old one. Bounded: the least recently
+/// used entry goes when it is full.
+#[derive(Default)]
+pub(crate) struct VerdictCache {
+    entries: HashMap<(Option<String>, String, u8), (bool, u64)>,
+    tick: u64,
+}
+
+const MAX_VERDICTS: usize = 4096;
+
+impl VerdictCache {
+    fn get(&mut self, key: &(Option<String>, String, u8)) -> Option<bool> {
+        self.tick += 1;
+        let tick = self.tick;
+        self.entries.get_mut(key).map(|(verdict, used)| {
+            *used = tick;
+            *verdict
+        })
+    }
+
+    fn put(&mut self, key: (Option<String>, String, u8), verdict: bool) {
+        if self.entries.len() >= MAX_VERDICTS
+            && !self.entries.contains_key(&key)
+            && let Some(oldest) = self
+                .entries
+                .iter()
+                .min_by_key(|(_, (_, used))| *used)
+                .map(|(key, _)| key.clone())
+        {
+            self.entries.remove(&oldest);
+        }
+        self.tick += 1;
+        self.entries.insert(key, (verdict, self.tick));
+    }
+}
+
 pub struct Filters {
     pub generation: Option<u64>,
+    verdicts: Mutex<VerdictCache>,
     pub(crate) copies: Option<Vec<u64>>,
     requests: RequestRules,
     parameters: Engine,
@@ -488,10 +528,27 @@ impl AppFilters<'_> {
     /// Before a request can be read, leave room for exceptions that name
     /// the host. Only apps that have shown a page need guards for named pages.
     pub fn blocks_host(&self, host: &str) -> bool {
-        Filters::host_request(host).is_some_and(|mut request| {
-            self.blocks_unguarded(&mut request)
-                && (!self.has_shown_page || self.unguarded_for_pages(&mut request))
+        self.cached(host, if self.has_shown_page { 0 } else { 1 }, || {
+            Filters::host_request(host).is_some_and(|mut request| {
+                self.blocks_unguarded(&mut request)
+                    && (!self.has_shown_page || self.unguarded_for_pages(&mut request))
+            })
         })
+    }
+
+    /// The verdict of this generation for one app and host, remembered:
+    /// lookups and connections repeat the same names all day.
+    fn cached(&self, host: &str, kind: u8, judge: impl FnOnce() -> bool) -> bool {
+        if host.len() > 253 || self.app.is_some_and(|app| app.len() > 128) {
+            return judge();
+        }
+        let key = (self.app.map(str::to_owned), host.to_owned(), kind);
+        if let Some(verdict) = self.filters.verdicts.lock().unwrap().get(&key) {
+            return verdict;
+        }
+        let verdict = judge();
+        self.filters.verdicts.lock().unwrap().put(key, verdict);
+        verdict
     }
 
     fn unguarded_for_pages(&self, request: &mut Request) -> bool {
@@ -511,7 +568,10 @@ impl AppFilters<'_> {
     /// block of its host stands unless an exception names that host and
     /// needs no page.
     pub fn blocks_unread(&self, host: &str) -> bool {
-        Filters::host_request(host).is_some_and(|mut request| self.blocks_unguarded(&mut request))
+        self.cached(host, 2, || {
+            Filters::host_request(host)
+                .is_some_and(|mut request| self.blocks_unguarded(&mut request))
+        })
     }
 
     fn blocks_unguarded(&self, request: &mut Request) -> bool {
@@ -525,7 +585,9 @@ impl AppFilters<'_> {
 
     /// Domain mode uses only explicit whole-domain blocks and exceptions.
     pub fn blocks_domain(&self, host: &str) -> bool {
-        Filters::host_request(host).is_some_and(|mut request| self.blocks_whole(&mut request))
+        self.cached(host, 3, || {
+            Filters::host_request(host).is_some_and(|mut request| self.blocks_whole(&mut request))
+        })
     }
 
     fn blocks_whole(&self, request: &mut Request) -> bool {
