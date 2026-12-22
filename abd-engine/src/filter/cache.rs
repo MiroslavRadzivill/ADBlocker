@@ -300,23 +300,41 @@ impl Filters {
             std::fs::create_dir_all(cache)?;
             let exceptions = &self.page_exceptions;
             let _lock = files::lock(&cache.join("key"))?;
-            // The key last, and removed first: it says the compiled files
-            // are whole and belong together. Each part is written and
-            // dropped before the next is serialized, so the peak is one
-            // part, not every engine at once.
-            files::remove_if_present(&cache.join("key"))?;
+            // Stage the new generation beside the old one and swap it in
+            // only when whole: an interrupted or oversized write leaves
+            // the previous generation readable instead of destroying it.
+            // Each part is written and dropped before the next is
+            // serialized, so the peak is one part, not every engine.
+            let staging = cache.join("staging");
+            let _ = std::fs::remove_dir_all(&staging);
+            std::fs::create_dir_all(&staging)?;
             let mut total = 0usize;
+            let mut staged: Vec<(&'static str, bool)> = Vec::new();
             for (name, data) in self.compiled_files() {
-                if let Some(data) = data {
-                    total = total.saturating_add(data.len());
-                    if total > MAX_COMPILED {
-                        return Ok(());
+                match data {
+                    Some(data) => {
+                        total = total.saturating_add(data.len());
+                        if total > MAX_COMPILED {
+                            let _ = std::fs::remove_dir_all(&staging);
+                            return Ok(());
+                        }
+                        std::fs::write(staging.join(name), data)?;
+                        staged.push((name, true));
                     }
-                    std::fs::write(cache.join(name), data)?;
+                    None => staged.push((name, false)),
+                }
+            }
+            // The key last, and removed first once swapping: it says the
+            // compiled files are whole and belong together.
+            files::remove_if_present(&cache.join("key"))?;
+            for (name, present) in staged {
+                if present {
+                    std::fs::rename(staging.join(name), cache.join(name))?;
                 } else {
                     files::remove_if_present(&cache.join(name))?;
                 }
             }
+            let _ = std::fs::remove_dir_all(&staging);
             let meta = CacheKey {
                 generation: key,
                 rules: self.rules,
@@ -373,6 +391,44 @@ mod tests {
             "123456789 7 1 false true false false false true false true true false false false false false false true\n"
         );
         assert!(Filters::read_cache(cache.path(), key).is_some());
+    }
+
+    #[test]
+    fn staging_a_new_generation_leaves_the_previous_one_readable() {
+        let cache = tempfile::tempdir().unwrap();
+        let build = |rule: &str, key: u64| {
+            Filters::build(
+                std::iter::once(Ok((Path::new("rules/user.txt"), rule.to_owned()))),
+                Some(key),
+                false,
+                crate::list_files::MAX_LISTS,
+            )
+            .unwrap()
+        };
+        build("||ads.example^\n", 1).write_cache(cache.path(), 1);
+        assert!(
+            Filters::read_cache(cache.path(), 1)
+                .unwrap()
+                .blocks_host("ads.example")
+        );
+        // An interrupted staging of the next generation changes nothing.
+        let staging = cache.path().join("staging");
+        std::fs::create_dir_all(&staging).unwrap();
+        std::fs::write(staging.join("hosts"), b"half-written").unwrap();
+        assert!(
+            Filters::read_cache(cache.path(), 1)
+                .unwrap()
+                .blocks_host("ads.example")
+        );
+        // A finished write swaps the generation and clears the stage.
+        build("||other.example^\n", 2).write_cache(cache.path(), 2);
+        assert!(!staging.exists());
+        assert!(Filters::read_cache(cache.path(), 1).is_none());
+        assert!(
+            Filters::read_cache(cache.path(), 2)
+                .unwrap()
+                .blocks_host("other.example")
+        );
     }
 
     #[test]
