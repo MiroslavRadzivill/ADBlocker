@@ -1,5 +1,6 @@
 {
   "running": false,
+  "health": "stopped",
   "pid": null,
   "started": null,
   "version": "v0.2.0",
