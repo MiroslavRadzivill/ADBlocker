@@ -57,6 +57,7 @@ pub mod pause;
 pub mod pins;
 mod playlist;
 pub mod policy;
+pub mod presets;
 pub mod protocol;
 mod protocol_types;
 pub mod proxy_config;

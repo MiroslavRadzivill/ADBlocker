@@ -25,12 +25,15 @@ mod allow;
 mod app;
 mod backup;
 mod dns;
+mod doctor;
 mod https_exclusion;
 mod lists;
 mod pause;
+mod preset;
 mod proxy;
 mod query;
 mod render;
+mod report;
 mod rules;
 mod settings;
 mod stealth;
@@ -233,6 +236,9 @@ pub(crate) fn run_with_defaults(
             return print_json(out, &host.temporary(command)?);
         }
         ["stealth", ..] => stealth::run,
+        ["preset", ..] => preset::run,
+        ["doctor", ..] => doctor::run,
+        ["report", ..] => report::run,
         ["userscript" | "userscripts", ..] => userscript::run,
         ["status" | "overview" | "stats" | "check" | "pinned", ..] => query::run,
         _ => return unknown(args),

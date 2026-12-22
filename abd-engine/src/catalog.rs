@@ -31,6 +31,7 @@ struct Catalog<'a> {
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct List<'a> {
+    id: &'a str,
     url: &'a str,
     #[serde(default)]
     default_enabled: bool,
@@ -169,6 +170,11 @@ pub(crate) fn cache_identity() -> (&'static str, &'static str) {
 
 /// Standalone defaults when the user has not saved subscriptions: the
 /// general lists, and the regional defaults set by the host.
+/// Every catalog list as (id, url), for presets and previews.
+pub fn catalog_lists() -> Vec<(&'static str, &'static str)> {
+    catalog().lists.iter().map(|l| (l.id, l.url)).collect()
+}
+
 pub fn default_sources() -> &'static str {
     SOURCES.get_or_init(|| defaults_for([], ""))
 }
