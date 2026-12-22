@@ -35,6 +35,7 @@ import li.mercury.adblocker.core.model.AppSelections
 import li.mercury.adblocker.core.model.AppUnavailableReason
 import li.mercury.adblocker.core.model.BackupImportSummary
 import li.mercury.adblocker.core.model.BlockedCount
+import li.mercury.adblocker.core.model.DaemonHealth
 import li.mercury.adblocker.core.model.DaemonStatus
 import li.mercury.adblocker.core.model.DailyStats
 import li.mercury.adblocker.core.model.DecisionStage
@@ -100,6 +101,7 @@ private fun Long?.toInstant(): Instant? = this?.let(Instant::ofEpochSecond)
 @Serializable
 private class StatusDto(
     val running: Boolean,
+    val health: String? = null,
     val pid: Int? = null,
     val started: Long? = null,
     val version: String? = null,
@@ -141,6 +143,12 @@ private fun StatusDto.toStatus() = DaemonStatus(
     bootGuard = bootGuard.toInstant(),
     filteringApps = filteringApps,
     activityBuffer = activityBuffer,
+    health = when (health) {
+        "running" -> DaemonHealth.Running
+        "starting" -> DaemonHealth.Starting
+        "stopped" -> DaemonHealth.Stopped
+        else -> null
+    },
 )
 
 @Serializable
