@@ -132,6 +132,12 @@ impl Policy {
             .map(|cfg| cfg.read().unwrap().clone())
     }
 
+    fn quic_allowed(&self, admission: Admission) -> bool {
+        self.ctx
+            .as_ref()
+            .is_some_and(|ctx| ctx.app_quic_allowed(admission.uid))
+    }
+
     fn has_address_rules(&self) -> bool {
         self.ctx.as_ref().is_some_and(|ctx| ctx.has_address_rules())
     }
@@ -478,7 +484,9 @@ impl Forwarder {
             match self.policy.address_decision(admission, datagram.server) {
                 // The budget limits ICMP replies, never the drop decision.
                 AddressDecision::Block => return self.can_refuse(),
-                AddressDecision::NoMatch if initial => return self.can_refuse(),
+                AddressDecision::NoMatch if initial && !self.policy.quic_allowed(admission) => {
+                    return self.can_refuse();
+                }
                 _ => {}
             }
         }

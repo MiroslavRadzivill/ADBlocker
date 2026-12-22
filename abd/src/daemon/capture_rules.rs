@@ -20,6 +20,7 @@ use crate::{dns, rules};
 
 pub(super) trait TcpCapture {
     fn set_block_dot_853(&mut self, families: Option<rules::Families>);
+    fn set_quic_exempt(&mut self, uids: BTreeSet<u32>);
     fn using_bpf(&self) -> bool;
     fn bpf_chains_clean(&self) -> bool;
     fn disable_bpf(&mut self) -> Result<()>;
@@ -35,6 +36,10 @@ pub(super) trait TcpCapture {
 impl TcpCapture for rules::Rules {
     fn set_block_dot_853(&mut self, families: Option<rules::Families>) {
         Self::set_block_dot_853(self, families);
+    }
+
+    fn set_quic_exempt(&mut self, uids: BTreeSet<u32>) {
+        Self::set_quic_exempt(self, uids);
     }
 
     fn using_bpf(&self) -> bool {
@@ -271,6 +276,10 @@ impl<T: TcpCapture, D: DnsCapture> CaptureRules<T, D> {
         self.want_block_dot_853 = enabled;
     }
 
+    pub(super) fn set_quic_exempt(&mut self, uids: BTreeSet<u32>) {
+        self.tcp.set_quic_exempt(uids);
+    }
+
     /// Captures the apps of `uids`. Lookups follow what connections do:
     /// none are brought for apps whose connections are not. A failure of
     /// lookup capture is its own, and leaves connections filtered.
@@ -379,6 +388,8 @@ mod tests {
         fn set_block_dot_853(&mut self, families: Option<Families>) {
             self.dot = families;
         }
+
+        fn set_quic_exempt(&mut self, _uids: BTreeSet<u32>) {}
 
         fn using_bpf(&self) -> bool {
             self.log.borrow().tcp_bpf
