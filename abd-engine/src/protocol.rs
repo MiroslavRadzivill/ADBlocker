@@ -80,6 +80,42 @@ pub struct Status {
     pub cosmetic: bool,
     /// Whether recent watch events are buffered in memory while nobody watches.
     pub activity_buffer: bool,
+    /// The daemon's own resource use, read from /proc when the status is
+    /// asked for. Null when no daemon runs or /proc cannot be read.
+    pub resources: Option<Resources>,
+}
+
+/// What the daemon itself costs, at the moment of asking. No sampling
+/// runs in the background to produce this.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+pub struct Resources {
+    /// Resident set size, in kibibytes.
+    pub rss_kb: u64,
+    /// User plus system CPU time since the daemon started, in seconds.
+    pub cpu_seconds: u64,
+}
+
+/// Read one process's RSS and CPU time from /proc. USER_HZ is 100 on
+/// Android and on the Linux hosts the tests run on.
+pub fn resources(pid: i32) -> Option<Resources> {
+    let status = std::fs::read_to_string(format!("/proc/{pid}/status")).ok()?;
+    let rss_kb = status.lines().find_map(|line| {
+        line.strip_prefix("VmRSS:")?
+            .split_whitespace()
+            .next()?
+            .parse()
+            .ok()
+    })?;
+    let stat = std::fs::read_to_string(format!("/proc/{pid}/stat")).ok()?;
+    // comm in parentheses may contain spaces; fields after it start at 3.
+    let after = stat.rsplit_once(')')?.1;
+    let fields: Vec<&str> = after.split_whitespace().collect();
+    let utime: u64 = fields.get(11)?.parse().ok()?;
+    let stime: u64 = fields.get(12)?.parse().ok()?;
+    Some(Resources {
+        rss_kb,
+        cpu_seconds: (utime + stime) / 100,
+    })
 }
 
 fn running_state(paths: &Paths, running: Option<i32>) -> Option<state::State> {
@@ -125,6 +161,7 @@ pub fn status(
         cosmetic: settings.cosmetic,
         activity_buffer: settings.activity_buffer,
         boot_guard: None,
+        resources: running.and_then(resources),
     }
 }
 
@@ -154,6 +191,8 @@ pub struct App {
     pub https_enabled: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub cosmetic_enabled: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub quic_allowed: Option<bool>,
 }
 
 /// Kernel eligibility reported by the root app resolver.
@@ -309,6 +348,7 @@ pub fn app_levels(
                 unavailable_reason: None,
                 https_enabled: (!policy.https).then_some(false),
                 cosmetic_enabled: (!policy.cosmetic).then_some(false),
+                quic_allowed: policy.quic_allow.then_some(true),
             })
         })
         .collect();
@@ -545,6 +585,13 @@ mod tests {
             ipv6: true,
         };
         state::write(&paths.state(), &state).unwrap();
+    }
+
+    #[test]
+    fn resources_read_the_process_from_proc() {
+        let own = resources(i32::try_from(std::process::id()).unwrap()).unwrap();
+        assert!(own.rss_kb > 0);
+        assert_eq!(resources(-1), None);
     }
 
     #[test]
