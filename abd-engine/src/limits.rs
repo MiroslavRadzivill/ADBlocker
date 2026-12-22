@@ -19,7 +19,7 @@
 //! use up the descriptors of the daemon, which would then accept nothing
 //! with its rules in place: every filtered app would lose its network.
 
-#![allow(unsafe_code, reason = "getrlimit and setrlimit")]
+#![allow(unsafe_code, reason = "getrlimit, setrlimit and malloc_trim")]
 
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
@@ -226,6 +226,19 @@ pub fn raise_descriptors() -> u64 {
         }
     }
     limit.rlim_cur
+}
+
+/// Hands freed heap pages back to the system after a large generation of
+/// rules is retired, so the process does not sit on its peak RSS.
+pub fn trim_heap() {
+    // Bionic does not export malloc_trim, so on Android this is a no-op
+    // and the streaming cache write carries the peak reduction alone.
+    #[cfg(target_os = "linux")]
+    // SAFETY: malloc_trim takes a padding size and touches only the
+    // allocator's own free lists.
+    unsafe {
+        libc::malloc_trim(0);
+    }
 }
 
 #[cfg(test)]
