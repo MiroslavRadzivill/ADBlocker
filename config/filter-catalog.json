@@ -57,6 +57,46 @@
       "defaultRegions": ["CN", "HK", "MO", "TW"]
     },
     {
+      "id": "adguard_russian",
+      "trustedResponseRules": true,
+      "trustedScriptlets": true,
+      "trustedScripts": true,
+      "url": "https://filters.adtidy.org/android/filters/1.txt",
+      "title": "AdGuard Russian",
+      "descriptions": {"en": "Ads on Russian-language sites and apps", "zh": "俄语网站和应用中的广告", "ru": "Реклама на русскоязычных сайтах и в приложениях"},
+      "category": "Regional",
+      "offerInSetup": true,
+      "defaultLanguages": ["ru", "be", "uk"],
+      "defaultRegions": ["RU", "BY", "UA", "KZ"]
+    },
+    {
+      "id": "ru_adlist",
+      "url": "https://raw.githubusercontent.com/easylist/ruadlist/master/advblock.txt",
+      "title": "RU AdList",
+      "descriptions": {"en": "Ads on Russian-language sites (EasyList RU)", "zh": "俄语网站广告 (EasyList RU)", "ru": "Реклама на русскоязычных сайтах (EasyList RU)"},
+      "category": "Regional",
+      "offerInSetup": true,
+      "defaultLanguages": ["ru", "be", "uk"],
+      "defaultRegions": ["RU", "BY", "UA", "KZ"]
+    },
+    {
+      "id": "adguard_social",
+      "trustedResponseRules": true,
+      "trustedScriptlets": true,
+      "url": "https://filters.adtidy.org/android/filters/4.txt",
+      "title": "AdGuard Social Media",
+      "descriptions": {"en": "Social media widgets and share buttons", "zh": "社交媒体小部件和分享按钮", "ru": "Виджеты соцсетей и кнопки «поделиться»"},
+      "category": "Annoyances"
+    },
+    {
+      "id": "adguard_url_tracking",
+      "trustedResponseRules": true,
+      "url": "https://filters.adtidy.org/android/filters/17.txt",
+      "title": "AdGuard URL Tracking",
+      "descriptions": {"en": "Removes tracking parameters from URLs", "zh": "移除 URL 中的跟踪参数", "ru": "Убирает трекинговые параметры из ссылок"},
+      "category": "Privacy"
+    },
+    {
       "id": "adguard_base",
       "trustedResponseRules": true,
       "trustedScriptlets": true,
