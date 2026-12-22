@@ -34,9 +34,25 @@ pub use crate::protocol_types::{
 use crate::settings::Settings;
 use crate::{apps, policy, sources, state, stats};
 
+/// How the filtering engine is doing, as far as its files and process
+/// say: fail-open must not be silent, so a daemon that is alive but has
+/// published nothing is not reported as plainly running.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Health {
+    /// The daemon runs and its state snapshot is its own.
+    Running,
+    /// A daemon process exists but has published no state of its own:
+    /// still starting, or wedged before it could say anything.
+    Starting,
+    /// No daemon process: filtering is off and traffic passes through.
+    Stopped,
+}
+
 #[derive(Debug, Serialize)]
 pub struct Status {
     pub running: bool,
+    pub health: Health,
     pub pid: Option<i32>,
     pub started: Option<u64>,
     pub version: Option<String>,
@@ -87,6 +103,11 @@ pub fn status(
     let pause = Pauses::read(&paths.pauses(), now).all();
     Status {
         running: running.is_some(),
+        health: match (running, &state) {
+            (Some(_), Some(_)) => Health::Running,
+            (Some(_), None) => Health::Starting,
+            (None, _) => Health::Stopped,
+        },
         pid: running,
         started: state.as_ref().map(|s| s.started),
         version,
@@ -584,6 +605,17 @@ mod tests {
         std::fs::remove_dir(blocked).unwrap();
         state::write(&paths.state(), &next).unwrap();
         assert_eq!(read().filtering_apps, Some(1));
+    }
+
+    #[test]
+    fn a_daemon_that_published_nothing_is_starting_not_running() {
+        let (_dir, paths) = data();
+        // A process exists, but no state snapshot is its own.
+        let starting = status(&paths, Some(4242), None, ON, NOW, None);
+        assert!(starting.running);
+        assert_eq!(starting.health, Health::Starting);
+        let stopped = status(&paths, None, None, ON, NOW, None);
+        assert_eq!(stopped.health, Health::Stopped);
     }
 
     #[test]
