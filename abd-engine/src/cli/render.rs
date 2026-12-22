@@ -43,9 +43,15 @@ pub(super) fn status_text(s: &protocol::Status, out: &mut dyn Write) -> Result<(
             when(since)
         )?;
     }
-    match s.pid {
-        Some(pid) => writeln!(out, "daemon: running (pid {pid})")?,
-        None => writeln!(out, "daemon: not running")?,
+    match (s.health, s.pid) {
+        (protocol::Health::Running, Some(pid)) => {
+            writeln!(out, "daemon: running (pid {pid})")?;
+        }
+        (protocol::Health::Starting, Some(pid)) => writeln!(
+            out,
+            "daemon: starting or unresponsive (pid {pid}, no state published)"
+        )?,
+        _ => writeln!(out, "daemon: not running (traffic passes unfiltered)")?,
     }
     writeln!(
         out,
