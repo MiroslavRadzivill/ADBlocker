@@ -36,6 +36,7 @@ import li.mercury.adblocker.core.model.AppUnavailableReason
 import li.mercury.adblocker.core.model.BackupImportSummary
 import li.mercury.adblocker.core.model.BlockedCount
 import li.mercury.adblocker.core.model.DaemonHealth
+import li.mercury.adblocker.core.model.DaemonResources
 import li.mercury.adblocker.core.model.DaemonStatus
 import li.mercury.adblocker.core.model.DailyStats
 import li.mercury.adblocker.core.model.DecisionStage
@@ -120,7 +121,11 @@ private class StatusDto(
     val cosmetic: Boolean? = null,
     @SerialName("activity_buffer") val activityBuffer: Boolean = false,
     @SerialName("boot_guard") val bootGuard: Long? = null,
+    val resources: ResourcesDto? = null,
 )
+
+@Serializable
+private class ResourcesDto(@SerialName("rss_kb") val rssKb: Long, @SerialName("cpu_seconds") val cpuSeconds: Long)
 
 fun parseStatus(text: String): DaemonStatus = reading("status") { json.decodeFromString<StatusDto>(text).toStatus() }
 
@@ -149,6 +154,7 @@ private fun StatusDto.toStatus() = DaemonStatus(
         "stopped" -> DaemonHealth.Stopped
         else -> null
     },
+    resources = resources?.let { DaemonResources(it.rssKb, it.cpuSeconds) },
 )
 
 @Serializable
@@ -174,6 +180,7 @@ private class AppDto(
     @SerialName("unavailable_reason") val unavailableReason: String? = null,
     @SerialName("https_enabled") val httpsEnabled: Boolean? = null,
     @SerialName("cosmetic_enabled") val cosmeticEnabled: Boolean? = null,
+    @SerialName("quic_allowed") val quicAllowed: Boolean? = null,
 )
 
 @Serializable
@@ -201,6 +208,7 @@ fun parseApps(text: String): List<FilteredApp> = reading("apps") {
             unavailableReason = unavailable,
             httpsEnabled = it.httpsEnabled ?: true,
             cosmeticEnabled = it.cosmeticEnabled ?: true,
+            quicAllowed = it.quicAllowed ?: false,
             levelReason = when {
                 level == null || level == FilterLevel.Full -> null
                 https.reason == "url_filtering_off" -> LevelReason.UrlFilteringOff

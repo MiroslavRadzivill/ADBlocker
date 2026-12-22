@@ -59,7 +59,11 @@ data class DaemonStatus(
      * not plainly running. Null from a module that does not say.
      */
     val health: DaemonHealth? = null,
+    /** The daemon's own RSS and CPU time, read when status was asked; null when not reported. */
+    val resources: DaemonResources? = null,
 )
+
+data class DaemonResources(val rssKb: Long, val cpuSeconds: Long)
 
 enum class DaemonHealth {
     Running,
@@ -112,6 +116,8 @@ data class FilteredApp(
     val httpsEnabled: Boolean = true,
     /** Whether page element hiding is enabled for this app (on by default). */
     val cosmeticEnabled: Boolean = true,
+    /** Whether the user let this app's QUIC through unfiltered (off by default). */
+    val quicAllowed: Boolean = false,
 ) {
     val appKey: String get() = AppIdentity(packageName, profileSerial).key
 }
