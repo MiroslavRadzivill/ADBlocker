@@ -17,6 +17,7 @@
     "scope": "chosen",
     "cosmetic": true,
     "activity_buffer": false,
+    "auto_add_new_apps": false,
     "boot_guard": null,
     "resources": null
   },

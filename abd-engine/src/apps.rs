@@ -254,7 +254,6 @@ pub fn sync_auto_add_new_apps(
     known_file: &Path,
     current: &BTreeSet<String>,
 ) -> Result<Vec<String>> {
-    let _lock = crate::files::lock(known_file)?;
     let write_set = |set: &BTreeSet<String>| -> Result<()> {
         let mut buf = String::new();
         for pkg in set {
@@ -263,17 +262,19 @@ pub fn sync_auto_add_new_apps(
         }
         Ok(crate::files::replace_durable(known_file, buf.as_bytes())?)
     };
-    if !known_file.exists() {
-        write_set(current)?;
-        return Ok(Vec::new());
-    }
-    let text = crate::files::read_text(known_file, MAX_FILE)?;
-    let known: BTreeSet<String> = text
-        .lines()
-        .map(str::trim_ascii)
-        .filter(|l| !l.is_empty())
-        .map(str::to_owned)
-        .collect();
+    let known = {
+        let _lock = crate::files::lock(known_file)?;
+        if !known_file.exists() {
+            write_set(current)?;
+            return Ok(Vec::new());
+        }
+        let text = crate::files::read_text(known_file, MAX_FILE)?;
+        text.lines()
+            .map(str::trim_ascii)
+            .filter(|l| !l.is_empty())
+            .map(str::to_owned)
+            .collect::<BTreeSet<_>>()
+    };
     let mut added = Vec::new();
     for pkg in current.difference(&known) {
         if Identity::parse(pkg).is_some() && !add(apps_file, pkg, |_, _| Ok(()))? {
@@ -281,6 +282,7 @@ pub fn sync_auto_add_new_apps(
         }
     }
     if *current != known {
+        let _lock = crate::files::lock(known_file)?;
         write_set(current)?;
     }
     Ok(added)
