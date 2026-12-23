@@ -34,6 +34,8 @@
     <string name="feature_settings_app_list">アプリ一覧</string>
     <string name="feature_settings_system_apps">システムアプリを表示</string>
     <string name="feature_settings_system_apps_text">デフォルトでは非表示</string>
+    <string name="feature_settings_auto_add_new_apps">新しいアプリを自動追加</string>
+    <string name="feature_settings_auto_add_new_apps_text">現在のリストを変更せず、新しくインストールされたユーザーアプリを自動で追加します</string>
     <string name="feature_settings_service">フィルタリングサービス</string>
     <string name="feature_settings_scope_checking">フィルタリング対象を確認中…</string>
     <string name="feature_settings_scope_unavailable">フィルタリング対象を確認できません</string>

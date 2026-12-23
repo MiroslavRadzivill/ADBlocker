@@ -34,6 +34,8 @@
     <string name="feature_settings_app_list">應用程式清單</string>
     <string name="feature_settings_system_apps">顯示系統應用程式</string>
     <string name="feature_settings_system_apps_text">預設隱藏</string>
+    <string name="feature_settings_auto_add_new_apps">自動新增新應用程式</string>
+    <string name="feature_settings_auto_add_new_apps_text">保留目前清單不變，並自動新增新安裝的使用者應用程式</string>
     <string name="feature_settings_service">過濾服務</string>
     <string name="feature_settings_scope_checking">正在檢查過濾範圍…</string>
     <string name="feature_settings_scope_unavailable">無法取得過濾範圍</string>

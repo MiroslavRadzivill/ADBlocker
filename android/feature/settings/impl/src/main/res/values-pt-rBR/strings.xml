@@ -34,6 +34,8 @@
     <string name="feature_settings_app_list">Lista de apps</string>
     <string name="feature_settings_system_apps">Mostrar apps do sistema</string>
     <string name="feature_settings_system_apps_text">Ocultos por padrão</string>
+    <string name="feature_settings_auto_add_new_apps">Adicionar novos apps automaticamente</string>
+    <string name="feature_settings_auto_add_new_apps_text">Mantém a lista atual inalterada e adiciona automaticamente apps de usuário recém-instalados</string>
     <string name="feature_settings_service">Serviço de filtragem</string>
     <string name="feature_settings_scope_checking">Verificando o escopo da filtragem…</string>
     <string name="feature_settings_scope_unavailable">Escopo da filtragem indisponível</string>

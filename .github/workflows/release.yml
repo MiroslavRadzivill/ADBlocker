@@ -12,6 +12,10 @@ on:
         description: Run Root and VPN device checks
         type: boolean
         default: false
+      skip_verify:
+        description: Skip verify job (use only after checks already passed)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -22,6 +26,7 @@ concurrency:
 
 jobs:
   verify:
+    if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.skip_verify) }}
     uses: ./.github/workflows/ci.yml
     with:
       device_checks: ${{ github.event_name == 'push' || inputs.device_checks }}
@@ -29,6 +34,7 @@ jobs:
   release:
     name: Build and publish
     needs: verify
+    if: ${{ always() && (needs.verify.result == 'success' || needs.verify.result == 'skipped') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     permissions:

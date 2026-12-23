@@ -34,6 +34,8 @@
     <string name="feature_settings_app_list">Liste des applications</string>
     <string name="feature_settings_system_apps">Afficher les applications système</string>
     <string name="feature_settings_system_apps_text">Masquées par défaut</string>
+    <string name="feature_settings_auto_add_new_apps">Ajouter automatiquement les nouvelles applications</string>
+    <string name="feature_settings_auto_add_new_apps_text">Conserve la liste actuelle et ajoute automatiquement les nouvelles applications utilisateur</string>
     <string name="feature_settings_service">Service de filtrage</string>
     <string name="feature_settings_scope_checking">Vérification du périmètre du filtrage…</string>
     <string name="feature_settings_scope_unavailable">Périmètre du filtrage indisponible</string>

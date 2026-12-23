@@ -34,6 +34,8 @@
     <string name="feature_settings_app_list">Daftar aplikasi</string>
     <string name="feature_settings_system_apps">Tampilkan aplikasi sistem</string>
     <string name="feature_settings_system_apps_text">Disembunyikan secara default</string>
+    <string name="feature_settings_auto_add_new_apps">Tambahkan aplikasi baru secara otomatis</string>
+    <string name="feature_settings_auto_add_new_apps_text">Mempertahankan daftar saat ini dan otomatis menambahkan aplikasi pengguna yang baru diinstal</string>
     <string name="feature_settings_service">Layanan penyaringan</string>
     <string name="feature_settings_scope_checking">Memeriksa cakupan penyaringan…</string>
     <string name="feature_settings_scope_unavailable">Cakupan penyaringan tidak tersedia</string>

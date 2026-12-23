@@ -34,6 +34,8 @@
     <string name="feature_settings_app_list">Uygulama listesi</string>
     <string name="feature_settings_system_apps">Sistem uygulamalarını göster</string>
     <string name="feature_settings_system_apps_text">Varsayılan olarak gizli</string>
+    <string name="feature_settings_auto_add_new_apps">Yeni uygulamaları otomatik ekle</string>
+    <string name="feature_settings_auto_add_new_apps_text">Mevcut listeyi değiştirmeden yeni yüklenen kullanıcı uygulamalarını otomatik ekler</string>
     <string name="feature_settings_service">Filtreleme hizmeti</string>
     <string name="feature_settings_scope_checking">Filtreleme kapsamı kontrol ediliyor…</string>
     <string name="feature_settings_scope_unavailable">Filtreleme kapsamı alınamadı</string>

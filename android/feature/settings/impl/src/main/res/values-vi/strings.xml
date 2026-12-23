@@ -34,6 +34,8 @@
     <string name="feature_settings_app_list">Danh sách ứng dụng</string>
     <string name="feature_settings_system_apps">Hiện ứng dụng hệ thống</string>
     <string name="feature_settings_system_apps_text">Ẩn theo mặc định</string>
+    <string name="feature_settings_auto_add_new_apps">Tự động thêm ứng dụng mới</string>
+    <string name="feature_settings_auto_add_new_apps_text">Giữ nguyên danh sách hiện tại và tự động thêm ứng dụng người dùng mới cài đặt</string>
     <string name="feature_settings_service">Dịch vụ lọc</string>
     <string name="feature_settings_scope_checking">Đang kiểm tra phạm vi lọc…</string>
     <string name="feature_settings_scope_unavailable">Không xem được phạm vi lọc</string>

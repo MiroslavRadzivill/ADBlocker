@@ -34,6 +34,8 @@
     <string name="feature_settings_app_list">应用列表</string>
     <string name="feature_settings_system_apps">显示系统应用</string>
     <string name="feature_settings_system_apps_text">默认隐藏</string>
+    <string name="feature_settings_auto_add_new_apps">自动添加新应用</string>
+    <string name="feature_settings_auto_add_new_apps_text">保持当前列表不变，并自动添加新安装的用户应用</string>
     <string name="feature_settings_service">过滤服务</string>
     <string name="feature_settings_scope_checking">正在检查过滤范围…</string>
     <string name="feature_settings_scope_unavailable">无法读取过滤范围</string>

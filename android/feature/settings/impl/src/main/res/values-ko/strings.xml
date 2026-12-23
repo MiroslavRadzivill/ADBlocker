@@ -34,6 +34,8 @@
     <string name="feature_settings_app_list">앱 목록</string>
     <string name="feature_settings_system_apps">시스템 앱 표시</string>
     <string name="feature_settings_system_apps_text">기본적으로 숨겨짐</string>
+    <string name="feature_settings_auto_add_new_apps">새 앱 자동 추가</string>
+    <string name="feature_settings_auto_add_new_apps_text">현재 목록은 유지하고 새로 설치된 사용자 앱을 자동으로 추가합니다</string>
     <string name="feature_settings_service">필터링 서비스</string>
     <string name="feature_settings_scope_checking">필터링 범위 확인 중…</string>
     <string name="feature_settings_scope_unavailable">필터링 범위를 확인할 수 없음</string>
