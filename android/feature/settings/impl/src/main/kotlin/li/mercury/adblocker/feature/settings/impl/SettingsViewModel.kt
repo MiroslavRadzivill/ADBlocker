@@ -364,7 +364,7 @@ class SettingsViewModel @Inject constructor(
 
     fun setAutoAddNewApps(on: Boolean) = changeStatusSetting(
         value = on,
-        current = { it.autoAddNewApps ?: false },
+        current = DaemonStatus::autoAddNewApps,
         change = { copy(autoAddNewApps = it) },
         write = daemon::setAutoAddNewApps,
     )
