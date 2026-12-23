@@ -29,6 +29,7 @@ pub const URL_FILTERING: &str = "url-filtering";
 pub const COSMETIC: &str = "cosmetic";
 pub const SCOPE: &str = "scope";
 pub const ACTIVITY_BUFFER: &str = "activity-buffer";
+pub const AUTO_ADD_NEW_APPS: &str = "auto-add-new-apps";
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -68,6 +69,9 @@ pub struct Settings {
     pub cosmetic: bool,
     /// Whether recent watch events are buffered in memory while nobody watches.
     pub activity_buffer: bool,
+    /// When scope is `Chosen`, automatically add newly installed personal user apps
+    /// without altering previously chosen or unselected apps.
+    pub auto_add_new_apps: bool,
 }
 
 impl Settings {
@@ -82,6 +86,7 @@ impl Settings {
         scope: Scope::Chosen,
         cosmetic: true,
         activity_buffer: false,
+        auto_add_new_apps: false,
     };
 
     /// What the file says, and `unsaid` for what it does not: the program
@@ -99,6 +104,9 @@ impl Settings {
                 (Some(SCOPE), Some(_)) => settings.scope = Scope::Chosen,
                 (Some(COSMETIC), Some(value)) => settings.cosmetic = value == "on",
                 (Some(ACTIVITY_BUFFER), Some(value)) => settings.activity_buffer = value == "on",
+                (Some(AUTO_ADD_NEW_APPS), Some(value)) => {
+                    settings.auto_add_new_apps = value == "on";
+                }
                 _ => {}
             }
         }
@@ -129,6 +137,7 @@ mod tests {
         scope: Scope::Chosen,
         cosmetic: true,
         activity_buffer: false,
+        auto_add_new_apps: false,
     };
     const OFF: Settings = Settings {
         url_filtering: false,

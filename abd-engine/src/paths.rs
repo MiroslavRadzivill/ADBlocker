@@ -71,6 +71,11 @@ impl Paths {
     pub fn apps(&self) -> PathBuf {
         self.0.join("apps")
     }
+    /// Baseline snapshot of personal user-installed packages seen while
+    /// `auto-add-new-apps` is enabled in `Scope::Chosen`.
+    pub fn known_packages(&self) -> PathBuf {
+        self.0.join("known-packages")
+    }
     /// The user's own rules as `abd rules` reads and writes them.
     pub fn user_rules(&self) -> PathBuf {
         self.rules().join("user.txt")

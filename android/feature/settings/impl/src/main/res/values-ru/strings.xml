@@ -34,6 +34,8 @@
     <string name="feature_settings_app_list">Список приложений</string>
     <string name="feature_settings_system_apps">Системные приложения</string>
     <string name="feature_settings_system_apps_text">Скрыты по умолчанию</string>
+    <string name="feature_settings_auto_add_new_apps">Автодобавлять новые приложения</string>
+    <string name="feature_settings_auto_add_new_apps_text">Текущий список не меняется, а новые пользовательские приложения добавляются сами</string>
     <string name="feature_settings_service">Служба фильтрации</string>
     <string name="feature_settings_scope_checking">Проверка фильтруемых приложений…</string>
     <string name="feature_settings_scope_unavailable">Выбор приложений недоступен</string>

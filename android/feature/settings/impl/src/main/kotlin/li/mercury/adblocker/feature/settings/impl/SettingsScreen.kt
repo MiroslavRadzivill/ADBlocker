@@ -97,6 +97,7 @@ fun SettingsScreen(
         onWifiOnly = viewModel::setUpdateOnWifiOnly,
         onShowSystemApps = viewModel::setShowSystemApps,
         onFilteringScope = viewModel::setFilteringScope,
+        onAutoAddNewApps = viewModel::setAutoAddNewApps,
         onUrlFiltering = viewModel::setUrlFiltering,
         onForgetAllPins = viewModel::forgetAllPinned,
         onExportLogs = { logs.launch("adblocker-log.txt") },
@@ -149,6 +150,7 @@ internal fun SettingsScreen(
     onOpenUserscripts: () -> Unit = {},
     onSaveProxy: (ProxyConfig, ProxyPasswordUpdate) -> Unit = { _, _ -> },
     onFilteringScope: (FilteringScope) -> Unit = {},
+    onAutoAddNewApps: (Boolean) -> Unit = {},
     onCosmetic: (Boolean) -> Unit = {},
     onForgetPin: (packageName: String, host: String?) -> Unit = { _, _ -> },
     rootActions: RootActions = RootActions(),
@@ -181,7 +183,7 @@ internal fun SettingsScreen(
             }
             AppearanceRows(data.themeMode, data.useDynamicColor, onThemeMode, onDynamicColor)
             UpdateRows(data.updateInterval, data.updateOnWifiOnly, choosingInterval, { choosingInterval = it }, onUpdateInterval, onWifiOnly)
-            AppListSettingsRows(service, data.showSystemApps, onFilteringScope, onShowSystemApps)
+            AppListSettingsRows(service, data.showSystemApps, onFilteringScope, onShowSystemApps, onAutoAddNewApps)
             val readContext = state.settingReadContext()
             DnsSettingsSection(
                 config = service.dnsConfig,

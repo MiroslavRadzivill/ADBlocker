@@ -354,12 +354,36 @@ internal fun AppListSettingsRows(
     showSystemApps: Boolean,
     onFilteringScope: (FilteringScope) -> Unit,
     onShowSystemApps: (Boolean) -> Unit,
+    onAutoAddNewApps: (Boolean) -> Unit = {},
 ) {
     // The scope is known once the daemon answers: the choice fades in where the wait was said.
     FadeThrough(service, { it.status::class }, label = "scope") { service ->
         val status = service.status.valueOrNull
         if (status != null) {
-            FilteringScopeChoice(status.filteringScope, onFilteringScope, enabled = !service.busy)
+            Column {
+                FilteringScopeChoice(status.filteringScope, onFilteringScope, enabled = !service.busy)
+                val autoAdd = status.autoAddNewApps
+                if (status.filteringScope == FilteringScope.Chosen && autoAdd != null) {
+                    SegmentedGroup(1) {
+                        SegmentedToggleItem(
+                            index = 0,
+                            count = 1,
+                            headline = stringResource(R.string.feature_settings_auto_add_new_apps),
+                            checked = autoAdd,
+                            enabled = !service.busy,
+                            onCheckedChange = onAutoAddNewApps,
+                            supporting = { Text(stringResource(R.string.feature_settings_auto_add_new_apps_text)) },
+                            trailing = {
+                                Switch(
+                                    checked = autoAdd,
+                                    enabled = !service.busy,
+                                    onCheckedChange = null,
+                                )
+                            },
+                        )
+                    }
+                }
+            }
         } else {
             Column {
                 SectionHeader(stringResource(CoreUiR.string.core_ui_filtering_scope))

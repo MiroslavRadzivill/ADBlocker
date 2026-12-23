@@ -220,7 +220,8 @@ pub(crate) fn run_with_defaults(
             "scope"
             | crate::settings::URL_FILTERING
             | crate::settings::COSMETIC
-            | crate::settings::ACTIVITY_BUFFER,
+            | crate::settings::ACTIVITY_BUFFER
+            | crate::settings::AUTO_ADD_NEW_APPS,
             ..,
         ] => settings::run,
         ["allow", ..] => allow::run,

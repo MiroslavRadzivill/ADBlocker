@@ -199,6 +199,8 @@ interface AbdClient {
     /** Enables or disables the bounded in-memory rolling activity buffer. */
     suspend fun setActivityBuffer(on: Boolean) {}
 
+    suspend fun setAutoAddNewApps(on: Boolean) {}
+
     /** Discards events held in the running engine's in-memory rolling activity buffer. */
     suspend fun clearActivityBuffer() {}
 
@@ -450,6 +452,8 @@ internal class DefaultAbdClient @Inject constructor(
     override suspend fun setCosmetic(on: Boolean) = write("cosmetic", if (on) "on" else "off", label = "cosmetic")
 
     override suspend fun setActivityBuffer(on: Boolean) = write("activity-buffer", if (on) "on" else "off", label = "activity-buffer")
+
+    override suspend fun setAutoAddNewApps(on: Boolean) = write("auto-add-new-apps", if (on) "on" else "off", label = "auto-add-new-apps")
 
     override suspend fun clearActivityBuffer() {
         abd("watch", "clear", label = "watch clear")

@@ -44,6 +44,7 @@ usage: abd <command>, as root
   app exclude|include <app>            change a personal exclusion in automatic scopes
   app configure-exclusions            replace personal exclusions from standard input
   scope chosen|user|all               filter chosen, user-installed, or all eligible personal apps
+  auto-add-new-apps on|off            in chosen scope, auto-add newly installed personal user apps
   app profiles --json                 list work profiles and eligible packages
   app eligibility --json              report personal app eligibility
   app configure                       replace the chosen apps from standard input

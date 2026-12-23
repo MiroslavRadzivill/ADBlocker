@@ -31,6 +31,13 @@ pub(super) fn run(
             Settings::set(&paths.settings(), settings::SCOPE, value)?;
             changed(host)
         }
+        [name @ settings::AUTO_ADD_NEW_APPS, say @ ("on" | "off")] => {
+            // Clear any previous baseline so turning it on captures a fresh snapshot
+            // and turning it off leaves no stale file behind.
+            let _ = std::fs::remove_file(paths.known_packages());
+            Settings::set(&paths.settings(), name, say)?;
+            changed(host)
+        }
         [
             name @ (settings::URL_FILTERING | settings::COSMETIC | settings::ACTIVITY_BUFFER),
             say @ ("on" | "off"),

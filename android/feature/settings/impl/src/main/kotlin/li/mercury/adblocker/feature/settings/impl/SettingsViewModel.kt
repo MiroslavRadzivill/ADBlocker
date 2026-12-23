@@ -362,6 +362,13 @@ class SettingsViewModel @Inject constructor(
         write = daemon::setFilteringScope,
     )
 
+    fun setAutoAddNewApps(on: Boolean) = changeStatusSetting(
+        value = on,
+        current = { it.autoAddNewApps ?: false },
+        change = { copy(autoAddNewApps = it) },
+        write = daemon::setAutoAddNewApps,
+    )
+
     fun setShowSystemApps(show: Boolean) = launch { userData.setShowSystemApps(show) }
 
     /** Off, nothing is decrypted: every app is filtered by domain only. */

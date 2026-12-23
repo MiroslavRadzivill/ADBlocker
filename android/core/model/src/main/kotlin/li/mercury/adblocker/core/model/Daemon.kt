@@ -53,6 +53,8 @@ data class DaemonStatus(
     val filteringApps: Int? = null,
     /** Whether recent activity events are buffered in memory while nobody watches. */
     val activityBuffer: Boolean = false,
+    /** Whether newly installed personal user apps are auto-added in `Chosen` scope. */
+    val autoAddNewApps: Boolean? = null,
     /**
      * How the engine is doing: fail-open must not be silent, so a daemon
      * that is alive but published nothing is [DaemonHealth.Starting],

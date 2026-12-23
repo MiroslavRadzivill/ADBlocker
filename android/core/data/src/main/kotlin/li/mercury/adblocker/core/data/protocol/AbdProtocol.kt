@@ -123,6 +123,7 @@ private class StatusDto(
     // Current daemons report the setting, which defaults to on. Older daemons may omit it.
     val cosmetic: Boolean? = null,
     @SerialName("activity_buffer") val activityBuffer: Boolean = false,
+    @SerialName("auto_add_new_apps") val autoAddNewApps: Boolean? = null,
     @SerialName("boot_guard") val bootGuard: Long? = null,
     val resources: ResourcesDto? = null,
 )
@@ -151,6 +152,7 @@ private fun StatusDto.toStatus() = DaemonStatus(
     bootGuard = bootGuard.toInstant(),
     filteringApps = filteringApps,
     activityBuffer = activityBuffer,
+    autoAddNewApps = autoAddNewApps,
     health = when (health) {
         "running" -> DaemonHealth.Running
         "starting" -> DaemonHealth.Starting

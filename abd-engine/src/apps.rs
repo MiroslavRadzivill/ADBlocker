@@ -243,6 +243,49 @@ pub fn add(
     edit_checked(file, package, Change::Add, validate)
 }
 
+/// Synchronizes the `known-packages` baseline against currently installed
+/// personal user apps. On the first call (when `known_file` does not exist),
+/// it only records the baseline without modifying `apps_file`. On subsequent
+/// calls, any newly appeared package is added to `apps_file`, and the snapshot
+/// is updated to match `current` (so uninstalling and reinstalling an app
+/// treats it as new again).
+pub fn sync_auto_add_new_apps(
+    apps_file: &Path,
+    known_file: &Path,
+    current: &BTreeSet<String>,
+) -> Result<Vec<String>> {
+    let _lock = crate::files::lock(known_file)?;
+    let write_set = |set: &BTreeSet<String>| -> Result<()> {
+        let mut buf = String::new();
+        for pkg in set {
+            buf.push_str(pkg);
+            buf.push('\n');
+        }
+        Ok(crate::files::replace_durable(known_file, buf.as_bytes())?)
+    };
+    if !known_file.exists() {
+        write_set(current)?;
+        return Ok(Vec::new());
+    }
+    let text = crate::files::read_text(known_file, MAX_FILE)?;
+    let known: BTreeSet<String> = text
+        .lines()
+        .map(str::trim_ascii)
+        .filter(|l| !l.is_empty())
+        .map(str::to_owned)
+        .collect();
+    let mut added = Vec::new();
+    for pkg in current.difference(&known) {
+        if Identity::parse(pkg).is_some() && !add(apps_file, pkg, |_, _| Ok(()))? {
+            added.push(pkg.clone());
+        }
+    }
+    if *current != known {
+        write_set(current)?;
+    }
+    Ok(added)
+}
+
 fn edit_checked(
     file: &Path,
     package: &str,
@@ -468,5 +511,67 @@ mod tests {
         assert!(edit(&file, "com.b", Change::Remove).unwrap());
         assert_eq!(std::fs::read_to_string(&file).unwrap(), "com.a\ncom.c\n");
         assert!(edit(&file, "com.a\nx", Change::Add).is_err());
+    }
+
+    #[test]
+    fn auto_add_new_apps_preserves_existing_and_tracks_reinstalls() {
+        let dir = tempfile::tempdir().unwrap();
+        let apps = dir.path().join("apps");
+        let known = dir.path().join("known-packages");
+        std::fs::write(&apps, "com.selected\n").unwrap();
+
+        let initial: BTreeSet<String> = ["com.selected", "com.old"]
+            .into_iter()
+            .map(str::to_owned)
+            .collect();
+        // First run only captures baseline; does not touch apps.
+        assert!(
+            sync_auto_add_new_apps(&apps, &known, &initial)
+                .unwrap()
+                .is_empty()
+        );
+        assert_eq!(std::fs::read_to_string(&apps).unwrap(), "com.selected\n");
+
+        // Newly installed app is auto-added; old app stays unselected.
+        let with_new: BTreeSet<String> = ["com.selected", "com.old", "com.fresh"]
+            .into_iter()
+            .map(str::to_owned)
+            .collect();
+        assert_eq!(
+            sync_auto_add_new_apps(&apps, &known, &with_new).unwrap(),
+            vec!["com.fresh".to_owned()]
+        );
+        assert_eq!(
+            std::fs::read_to_string(&apps).unwrap(),
+            "com.selected\ncom.fresh\n"
+        );
+
+        // Manually removing com.fresh does not cause it to be re-added.
+        edit(&apps, "com.fresh", Change::Remove).unwrap();
+        assert!(
+            sync_auto_add_new_apps(&apps, &known, &with_new)
+                .unwrap()
+                .is_empty()
+        );
+        assert_eq!(std::fs::read_to_string(&apps).unwrap(), "com.selected\n");
+
+        // Uninstalling and reinstalling com.old treats it as new.
+        let without_old: BTreeSet<String> = ["com.selected", "com.fresh"]
+            .into_iter()
+            .map(str::to_owned)
+            .collect();
+        assert!(
+            sync_auto_add_new_apps(&apps, &known, &without_old)
+                .unwrap()
+                .is_empty()
+        );
+        assert_eq!(
+            sync_auto_add_new_apps(&apps, &known, &with_new).unwrap(),
+            vec!["com.old".to_owned()]
+        );
+        assert_eq!(
+            std::fs::read_to_string(&apps).unwrap(),
+            "com.selected\ncom.old\n"
+        );
     }
 }

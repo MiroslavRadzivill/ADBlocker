@@ -1,0 +1,1 @@
+Add "Auto-add new apps" toggle under Filtering Scope (Chosen mode) using a clean known-packages baseline in abd so existing selections stay untouched while newly installed personal user apps are added automatically.

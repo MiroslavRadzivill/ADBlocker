@@ -350,13 +350,13 @@ fn append_existing_local_sources(
 }
 
 fn format_settings_text(paths: &Paths, saved: BackupSettings) -> String {
-    // Keep opt-in activity buffering local to this installation so restoring a
-    // backup never starts retaining host/URL history without explicit consent.
-    let existing_activity_buffer = Settings::try_read(&paths.settings(), Settings::UNSAID)
-        .map(|s| s.activity_buffer)
-        .unwrap_or(false);
+    // Keep opt-in local toggles scoped to this installation so restoring a
+    // backup never unexpectedly starts buffering activity or adding apps.
+    let existing = Settings::try_read(&paths.settings(), Settings::UNSAID).ok();
+    let existing_activity_buffer = existing.map(|s| s.activity_buffer).unwrap_or(false);
+    let existing_auto_add_new_apps = existing.map(|s| s.auto_add_new_apps).unwrap_or(false);
     format!(
-        "{} {}\n{} {}\n{} {}\n{} {}\n",
+        "{} {}\n{} {}\n{} {}\n{} {}\n{} {}\n",
         settings::URL_FILTERING,
         on_off(saved.url_filtering),
         settings::COSMETIC,
@@ -365,6 +365,8 @@ fn format_settings_text(paths: &Paths, saved: BackupSettings) -> String {
         saved.scope.as_str(),
         settings::ACTIVITY_BUFFER,
         on_off(existing_activity_buffer),
+        settings::AUTO_ADD_NEW_APPS,
+        on_off(existing_auto_add_new_apps),
     )
 }
 

@@ -80,6 +80,9 @@ pub struct Status {
     pub cosmetic: bool,
     /// Whether recent watch events are buffered in memory while nobody watches.
     pub activity_buffer: bool,
+    /// Whether newly installed personal user apps are auto-added in `chosen` scope.
+    #[serde(default)]
+    pub auto_add_new_apps: bool,
     /// The daemon's own resource use, read from /proc when the status is
     /// asked for. Null when no daemon runs or /proc cannot be read.
     pub resources: Option<Resources>,
@@ -160,6 +163,7 @@ pub fn status(
         scope: settings.scope,
         cosmetic: settings.cosmetic,
         activity_buffer: settings.activity_buffer,
+        auto_add_new_apps: settings.auto_add_new_apps,
         boot_guard: None,
         resources: running.and_then(resources),
     }
