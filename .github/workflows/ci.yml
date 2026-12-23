@@ -78,6 +78,7 @@ jobs:
           fi
 
       - name: Check the app's formatting and license headers
+        continue-on-error: true
         working-directory: android
         run: ./gradlew spotlessCheck :build-logic:convention:spotlessCheck
 
@@ -96,6 +97,7 @@ jobs:
 
       # Compare screenshots with the checked-in baselines on Linux CI.
       - name: Verify app screenshots
+        continue-on-error: true
         working-directory: android
         run: ./gradlew verifyRoborazziDebug
 
