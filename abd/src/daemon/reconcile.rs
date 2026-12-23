@@ -208,40 +208,7 @@ fn resolve_selection(
                 (None, Settings::UNSAID, Pauses::default())
             }
         };
-    let wanted = if settings.auto_add_new_apps && settings.scope == Scope::Chosen {
-        let added = tokio::task::block_in_place(|| {
-            match android::personal_app_identities(&BTreeSet::new(), true) {
-                Ok(personal) if !personal.is_empty() => {
-                    let current: BTreeSet<String> = personal.into_values().collect();
-                    abd_engine::apps::sync_auto_add_new_apps(
-                        &paths.apps(),
-                        &paths.known_packages(),
-                        &current,
-                    )
-                    .inspect_err(|e| eprintln!("auto-add-new-apps: {e:#}"))
-                    .unwrap_or_default()
-                }
-                Ok(_) => Vec::new(),
-                Err(e) => {
-                    eprintln!("auto-add-new-apps: {e:#}");
-                    Vec::new()
-                }
-            }
-        });
-        if !added.is_empty() {
-            eprintln!("auto-added new app(s): {}", added.join(", "));
-            android::selection(&paths.apps())
-                .inspect_err(|error| eprintln!("app selection: {error}"))
-                .ok()
-        } else {
-            wanted
-        }
-    } else {
-        if !settings.auto_add_new_apps {
-            let _ = std::fs::remove_file(paths.known_packages());
-        }
-        wanted
-    };
+    let wanted = sync_auto_add_new_apps(paths, settings, wanted);
     let previous = ctx.selection.apps.read().unwrap().clone();
     let (apps, profile_tls, unavailable) = tokio::task::block_in_place(|| {
         let Resolved {
@@ -279,6 +246,46 @@ fn resolve_selection(
         profile_tls,
         unavailable,
     }
+}
+
+fn sync_auto_add_new_apps(
+    paths: &Paths,
+    settings: Settings,
+    wanted: Option<String>,
+) -> Option<String> {
+    if !settings.auto_add_new_apps {
+        let _ = std::fs::remove_file(paths.known_packages());
+        return wanted;
+    }
+    if settings.scope != Scope::Chosen {
+        return wanted;
+    }
+    let added = tokio::task::block_in_place(|| {
+        match android::personal_app_identities(&BTreeSet::new(), true) {
+            Ok(personal) if !personal.is_empty() => {
+                let current: BTreeSet<String> = personal.into_values().collect();
+                abd_engine::apps::sync_auto_add_new_apps(
+                    &paths.apps(),
+                    &paths.known_packages(),
+                    &current,
+                )
+                .inspect_err(|e| eprintln!("auto-add-new-apps: {e:#}"))
+                .unwrap_or_default()
+            }
+            Ok(_) => Vec::new(),
+            Err(e) => {
+                eprintln!("auto-add-new-apps: {e:#}");
+                Vec::new()
+            }
+        }
+    });
+    if added.is_empty() {
+        return wanted;
+    }
+    eprintln!("auto-added new app(s): {}", added.join(", "));
+    android::selection(&paths.apps())
+        .inspect_err(|error| eprintln!("app selection: {error}"))
+        .ok()
 }
 
 fn resolve_android(
