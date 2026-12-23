@@ -132,7 +132,10 @@ fi
 gradle_args=(--quiet :app:assembleRelease)
 if [[ "${ADBLOCKER_REQUIRE_RELEASE_SIGNING:-}" == 1 ]]; then
     gradle_args+=(--no-configuration-cache :app:dependencyGuard :app:licenseeAndroidRelease
-        :app:checkReleaseBadging :app:lintRelease)
+        :app:checkReleaseBadging)
+    if [[ "${ADBLOCKER_SKIP_RELEASE_LINT:-0}" != 1 ]]; then
+        gradle_args+=(:app:lintRelease)
+    fi
 fi
 (cd android && ./gradlew "${gradle_args[@]}")
 

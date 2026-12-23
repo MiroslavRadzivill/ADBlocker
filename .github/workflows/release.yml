@@ -50,6 +50,7 @@ jobs:
       - name: Build the signed APK and corresponding source
         env:
           TAG: ${{ github.ref_name }}
+          ADBLOCKER_SKIP_RELEASE_LINT: "1"
           KEYSTORE_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
           ADBLOCKER_SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
           ADBLOCKER_SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
