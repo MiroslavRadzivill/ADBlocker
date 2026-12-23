@@ -6,6 +6,12 @@ name: Release
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      device_checks:
+        description: Run Root and VPN device checks
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -18,7 +24,7 @@ jobs:
   verify:
     uses: ./.github/workflows/ci.yml
     with:
-      device_checks: true
+      device_checks: ${{ github.event_name == 'push' || inputs.device_checks }}
 
   release:
     name: Build and publish
