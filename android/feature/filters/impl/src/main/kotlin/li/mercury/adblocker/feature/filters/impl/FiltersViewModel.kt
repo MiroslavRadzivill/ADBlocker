@@ -49,8 +49,8 @@ import li.mercury.adblocker.core.data.repository.hostOf
 import li.mercury.adblocker.core.data.repository.httpsExclusionOf
 import li.mercury.adblocker.core.data.repository.isSingleHttpsUrl
 import li.mercury.adblocker.core.data.toLoadFailure
-import li.mercury.adblocker.core.model.BundledExclusions
 import li.mercury.adblocker.core.model.BisectState
+import li.mercury.adblocker.core.model.BundledExclusions
 import li.mercury.adblocker.core.model.DoctorCheck
 import li.mercury.adblocker.core.model.FilterList
 import li.mercury.adblocker.core.model.ListPreset
