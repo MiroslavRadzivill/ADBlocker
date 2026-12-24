@@ -76,6 +76,7 @@ pub fn preview(paths: &Paths, preset: &Preset) -> Preview {
         .map(|(_, url)| url)
         .collect();
     let known: Vec<Option<usize>> = protocol::lists(paths, None)
+        .unwrap_or_default()
         .into_iter()
         .filter(|l| urls.contains(&l.url.as_str()))
         .map(|l| l.rules)

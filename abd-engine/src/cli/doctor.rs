@@ -65,7 +65,7 @@ pub(super) fn run(
             None => "not running: traffic passes unfiltered".to_owned(),
         },
     ));
-    let lists = protocol::lists(paths, running);
+    let lists = protocol::lists(paths, running).unwrap_or_default();
     let enabled: Vec<_> = lists.iter().filter(|l| l.enabled).collect();
     let errors: Vec<_> = enabled.iter().filter(|l| l.error.is_some()).collect();
     checks.push(Check {

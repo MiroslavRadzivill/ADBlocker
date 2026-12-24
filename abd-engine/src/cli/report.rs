@@ -26,6 +26,7 @@ pub(super) fn run(
         _ => return unknown(args),
     }
     let lists: Vec<_> = protocol::lists(paths, host.running())
+        .unwrap_or_default()
         .into_iter()
         .map(|l| {
             serde_json::json!({
