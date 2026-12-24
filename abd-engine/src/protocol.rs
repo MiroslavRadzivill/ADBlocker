@@ -304,7 +304,7 @@ pub fn apps(
     cannot: Option<&'static str>,
     trusted_profiles: &BTreeSet<u32>,
     now: u64,
-) -> Vec<App> {
+) -> Result<Vec<App>> {
     let text = crate::files::read_text(&paths.apps(), apps::MAX_FILE).unwrap_or_default();
     app_levels(
         paths,
@@ -316,6 +316,8 @@ pub fn apps(
     )
 }
 
+/// Fails when the settings of single apps cannot be read: the app carries
+/// what this says to the other method, and would undo them there.
 pub fn app_levels(
     paths: &Paths,
     selected: &[&str],
@@ -323,9 +325,10 @@ pub fn app_levels(
     cannot: Option<&'static str>,
     trusted_profiles: &BTreeSet<u32>,
     now: u64,
-) -> Vec<App> {
+) -> Result<Vec<App>> {
     let pauses = Pauses::read(&paths.pauses(), now);
-    let policies = crate::app_policy::AppPolicies::load(&paths.app_policy());
+    let policies = crate::app_policy::AppPolicies::try_load(&paths.app_policy())
+        .context("reading app policies")?;
     let mut apps: Vec<App> = selected
         .iter()
         .filter_map(|&token| {
@@ -357,7 +360,7 @@ pub fn app_levels(
         })
         .collect();
     apps.sort_by(|a, b| (&a.package, a.profile_serial).cmp(&(&b.package, b.profile_serial)));
-    apps
+    Ok(apps)
 }
 
 pub(crate) const STATS_DAYS: usize = 7;
@@ -760,7 +763,7 @@ mod tests {
         )
         .unwrap();
         assert_eq!(
-            value(apps(&paths, ON, None, &BTreeSet::new(), NOW)),
+            value(apps(&paths, ON, None, &BTreeSet::new(), NOW).unwrap()),
             json("apps.json")
         );
     }
@@ -771,7 +774,7 @@ mod tests {
         std::fs::write(paths.apps(), "com.example.news\n37:com.example.news\n").unwrap();
         std::fs::write(paths.pauses(), "1763541600 37:com.example.news\n").unwrap();
         assert_eq!(
-            value(apps(&paths, ON, None, &BTreeSet::new(), NOW)),
+            value(apps(&paths, ON, None, &BTreeSet::new(), NOW).unwrap()),
             json("apps-work.json")
         );
     }
@@ -781,7 +784,7 @@ mod tests {
         let (_dir, paths) = data();
         std::fs::write(paths.apps(), "com.same\n31:com.same\n").unwrap();
         std::fs::write(paths.pauses(), format!("{} 31:com.same\n", NOW + 60)).unwrap();
-        let list = apps(&paths, ON, None, &BTreeSet::new(), NOW);
+        let list = apps(&paths, ON, None, &BTreeSet::new(), NOW).unwrap();
         assert_eq!(
             (
                 list[0].package.as_str(),
@@ -805,7 +808,7 @@ mod tests {
         );
         assert_eq!(list[1].paused_until, Some(NOW + 60));
         assert_eq!(
-            apps(&paths, ON, None, &BTreeSet::from([31]), NOW)[1]
+            apps(&paths, ON, None, &BTreeSet::from([31]), NOW).unwrap()[1]
                 .effective
                 .https
                 .level,
@@ -846,6 +849,7 @@ mod tests {
                 &BTreeSet::new(),
                 NOW,
             )
+            .unwrap()
             .into_iter()
             .map(|a| (a.effective.https.level, a.effective.https.reason))
             .collect()
@@ -874,6 +878,7 @@ mod tests {
             ..ON
         };
         let said: Vec<_> = apps(&paths, off, None, &BTreeSet::new(), NOW)
+            .unwrap()
             .into_iter()
             .map(|a| {
                 (
@@ -1494,7 +1499,7 @@ mod tests {
             false,
         )
         .unwrap();
-        let listed = apps(&paths, ON, None, &BTreeSet::new(), NOW);
+        let listed = apps(&paths, ON, None, &BTreeSet::new(), NOW).unwrap();
         let bank = listed
             .iter()
             .find(|a| a.package == "com.example.bank")

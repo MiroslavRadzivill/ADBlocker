@@ -47,6 +47,7 @@ import li.mercury.adblocker.core.common.dispatchers.ADBlockerDispatchers.DEFAULT
 import li.mercury.adblocker.core.common.dispatchers.Dispatcher
 import li.mercury.adblocker.core.common.result.launchCatching
 import li.mercury.adblocker.core.common.result.suspendRunCatching
+import li.mercury.adblocker.core.data.AbdException
 import li.mercury.adblocker.core.data.repository.AppsRepository
 import li.mercury.adblocker.core.data.repository.DataChanges
 import li.mercury.adblocker.core.data.repository.FilterMethodRepository
@@ -283,19 +284,28 @@ class OverviewViewModel @Inject constructor(
         // reads; the inventory alone asks the daemon several times and the
         // package manager about every app, so waiting for them in turn made
         // the first screen take as long as all of them together.
-        val (snapshot, inventory, data) = coroutineScope {
+        val (snapshot, inventoryResult, data) = coroutineScope {
             val snapshot = async { overview.snapshot() }
             val inventory = async {
-                installed.takeUnless { appsStale }
-                    ?: withContext(defaultDispatcher) { apps.inventory() }.also {
-                        installed = it
-                        appsStale = false
+                installed.takeUnless { appsStale }?.let { Result.success(it) }
+                    ?: suspendRunCatching {
+                        withContext(defaultDispatcher) { apps.inventory() }.also {
+                            installed = it
+                            appsStale = false
+                        }
                     }
             }
             val data = async { userData.userData.first() }
             Triple(snapshot.await(), inventory.await(), data.await())
         }
         val (status, summary, subscriptions) = snapshot
+        val inventory = inventoryResult.getOrElse { err ->
+            if (err is AbdException.CommandFailed && data.capabilities.managesModule && status.filteringApps != null) {
+                AppInventory(emptyList(), personalUnavailable = true)
+            } else {
+                throw err
+            }
+        }
         val entries = inventory.apps
         val dismissed = data.dismissedTips
         val vpnStatus = vpn.status.value
