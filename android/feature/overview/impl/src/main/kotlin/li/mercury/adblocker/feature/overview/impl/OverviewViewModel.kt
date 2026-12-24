@@ -44,7 +44,6 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import li.mercury.adblocker.core.common.dispatchers.ADBlockerDispatchers.DEFAULT
-import li.mercury.adblocker.core.common.dispatchers.ADBlockerDispatchers.IO
 import li.mercury.adblocker.core.common.dispatchers.Dispatcher
 import li.mercury.adblocker.core.common.result.launchCatching
 import li.mercury.adblocker.core.common.result.suspendRunCatching
@@ -172,7 +171,6 @@ class OverviewViewModel @Inject constructor(
     private val methods: FilterMethodRepository,
     private val https: HttpsRepository,
     private val lists: ListsRepository,
-    @Dispatcher(IO) private val io: CoroutineDispatcher,
     @Dispatcher(DEFAULT) private val defaultDispatcher: CoroutineDispatcher,
     private val changes: DataChanges,
 ) : ViewModel() {
@@ -308,8 +306,8 @@ class OverviewViewModel @Inject constructor(
             downloads != null && !lists.updating.value -> OverviewNotice.ListDownloads
             !data.capabilities.usesVpn -> null
             vpnStatus.lockdown && LOCKDOWN_TIP !in dismissed -> OverviewNotice.Lockdown
-            withContext(io) { vpn.shouldOfferBatteryExemption() } -> OverviewNotice.BatteryExemption
-            !data.rootSwitchPending && ROOT_TIP !in dismissed && withContext(io) { methods.rootGrantKnown() } -> OverviewNotice.RootAvailable
+            vpn.shouldOfferBatteryExemption() -> OverviewNotice.BatteryExemption
+            !data.rootSwitchPending && ROOT_TIP !in dismissed && methods.rootGrantKnown() -> OverviewNotice.RootAvailable
             else -> null
         }
         withContext(defaultDispatcher) {
@@ -329,7 +327,7 @@ class OverviewViewModel @Inject constructor(
                 vpn = vpnStatus,
                 https = if (data.capabilities.needsUserCa) {
                     HttpsSetup(
-                        certificateInstalled = withContext(io) { https.certificateInstalled() },
+                        certificateInstalled = https.certificateInstalled(),
                         urlFiltering = status.urlFiltering == true,
                         decryptedApps = filtered.count { it.filter?.level == FilterLevel.Full },
                     )
