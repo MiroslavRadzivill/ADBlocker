@@ -1,0 +1,1 @@
+Backported core v0.1.25 fixes (#203, #205, #206, #207, #208, #211, #212, #213, #221, #222, #223, psl 2.1.283) on top of fork.3 (auto-add new apps, DNS cache, verdict cache, QUIC IPv6 fix, breakage assistant).
