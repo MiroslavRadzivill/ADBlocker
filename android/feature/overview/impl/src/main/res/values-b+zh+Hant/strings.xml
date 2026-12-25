@@ -122,4 +122,8 @@
     <string name="feature_overview_lists_updating">正在更新…</string>
     <string name="feature_overview_service_resources">%1$s · %2$d MiB RAM · %3$d 秒 CPU</string>
     <string name="feature_overview_service_starting">正在啟動…</string>
+    <string name="feature_overview_conflict_private_dns">已啟用私人 DNS（%1$s），可能繞過 DNS 過濾。</string>
+    <string name="feature_overview_conflict_private_dns_auto">已啟用私人 DNS，可能繞過 DNS 過濾。</string>
+    <string name="feature_overview_conflict_captive_portal">偵測到登入入口網站，請先登入 Wi-Fi。</string>
+    <string name="feature_overview_conflict_always_on_vpn">另一個始終開啟的 VPN（%1$s）正在執行，可能與過濾衝突。</string>
 </resources>

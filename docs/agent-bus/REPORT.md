@@ -63,3 +63,10 @@
 - **Фикс E2E-гонки (`ed9398b`):** в `scripts/check-device.sh` сохраняется `chosen_count` до `scope all` и выполняется ожидание возврата `filtering_apps` после `scope chosen` перед запуском `shared-uid.sh`; в `scripts/check/shared-uid.sh` при таймауте печатается `last: $actual`.
 - **Финальный CI [`51825231112`](https://github.com/MiroslavRadzivill/ADBlocker/actions/runs/51825231112) (`ed9398b`) = `completed / success`** (обе джобы: `Build and test` и `Root and VPN on Android 15`).
 - **Остаётся за пользователем:** живая проверка CORS на трекере, автостарта с `ACCESS_LOCAL_NETWORK` на Android 17 и Read-Only Causal Bus на телефоне.
+
+## Задача 002: Детектор конфликта сети (Private DNS / captive / always-on VPN)
+- `NetworkConflictDetector.kt`: чистый классификатор `classify(NetworkFacts)` + `inspect(Context)` строго при открытии экрана (`LifecycleStartEffect`), без сервисов, поллинга и wake lock.
+- `OverviewScreen.kt`: одна компактная строка фактов под `Notice` только при наличии конфликта; при отсутствии конфликта строка не рендерится.
+- `NetworkConflictDetectorTest.kt`: unit-тесты классификации.
+- Строки добавлены во все 13 локалей `feature/overview/impl`.
+- На телефоне: проверить отображение строки при включённом Private DNS.

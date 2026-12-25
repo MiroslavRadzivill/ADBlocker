@@ -134,4 +134,8 @@
     <string name="feature_overview_lists_updating">Wird aktualisiert…</string>
     <string name="feature_overview_service_resources">%1$s · %2$d MiB RAM · %3$d s CPU</string>
     <string name="feature_overview_service_starting">Wird gestartet…</string>
+    <string name="feature_overview_conflict_private_dns">Privates DNS (%1$s) ist aktiv und kann DNS-Filterung umgehen.</string>
+    <string name="feature_overview_conflict_private_dns_auto">Privates DNS ist aktiv und kann DNS-Filterung umgehen.</string>
+    <string name="feature_overview_conflict_captive_portal">Captive Portal erkannt — bitte zuerst im WLAN anmelden.</string>
+    <string name="feature_overview_conflict_always_on_vpn">Ein anderes Always-on-VPN (%1$s) ist aktiv und kann die Filterung stören.</string>
 </resources>

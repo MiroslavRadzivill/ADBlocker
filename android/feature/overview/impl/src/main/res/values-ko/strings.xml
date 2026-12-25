@@ -122,4 +122,8 @@
     <string name="feature_overview_lists_updating">업데이트 중…</string>
     <string name="feature_overview_service_resources">%1$s · %2$d MiB RAM · %3$d초 CPU</string>
     <string name="feature_overview_service_starting">시작 중…</string>
+    <string name="feature_overview_conflict_private_dns">프라이빗 DNS(%1$s)가 켜져 있어 DNS 필터링을 우회할 수 있습니다.</string>
+    <string name="feature_overview_conflict_private_dns_auto">프라이빗 DNS가 켜져 있어 DNS 필터링을 우회할 수 있습니다.</string>
+    <string name="feature_overview_conflict_captive_portal">캡티브 포털 감지됨 — 먼저 Wi-Fi에 로그인하세요.</string>
+    <string name="feature_overview_conflict_always_on_vpn">다른 항상 켜짐 VPN(%1$s)이 활성화되어 필터링과 충돌할 수 있습니다.</string>
 </resources>

@@ -161,4 +161,8 @@
     <string name="feature_overview_app_list_withheld_title">Большинство приложений не фильтруется</string>
     <string name="feature_overview_app_list_withheld_text">Система не разрешила ADBlocker читать список установленных приложений. Фильтрация этих приложений начнется после получения доступа.</string>
     <string name="feature_overview_lists_updating">Обновление…</string>
+    <string name="feature_overview_conflict_private_dns">Активен Частный DNS (%1$s) — может обходить DNS-фильтрацию.</string>
+    <string name="feature_overview_conflict_private_dns_auto">Активен Частный DNS — может обходить DNS-фильтрацию.</string>
+    <string name="feature_overview_conflict_captive_portal">Обнаружена страница входа Wi-Fi — сначала авторизуйтесь в сети.</string>
+    <string name="feature_overview_conflict_always_on_vpn">Активен другой постоянный VPN (%1$s) — возможен конфликт фильтрации.</string>
 </resources>

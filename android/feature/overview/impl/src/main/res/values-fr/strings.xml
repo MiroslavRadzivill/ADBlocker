@@ -149,4 +149,8 @@
     <string name="feature_overview_lists_updating">Mise à jour en cours…</string>
     <string name="feature_overview_service_resources">%1$s · %2$d Mio RAM · %3$d s CPU</string>
     <string name="feature_overview_service_starting">Démarrage…</string>
+    <string name="feature_overview_conflict_private_dns">DNS privé (%1$s) actif ; il peut contourner le filtrage DNS.</string>
+    <string name="feature_overview_conflict_private_dns_auto">DNS privé actif ; il peut contourner le filtrage DNS.</string>
+    <string name="feature_overview_conflict_captive_portal">Portail captif détecté — connectez-vous d\'abord au Wi-Fi.</string>
+    <string name="feature_overview_conflict_always_on_vpn">Un autre VPN permanent (%1$s) est actif et peut perturber le filtrage.</string>
 </resources>

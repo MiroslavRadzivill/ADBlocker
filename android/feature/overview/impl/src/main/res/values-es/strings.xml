@@ -146,4 +146,8 @@
     <string name="feature_overview_lists_updating">Actualizando…</string>
     <string name="feature_overview_service_resources">%1$s · %2$d MiB RAM · %3$d s CPU</string>
     <string name="feature_overview_service_starting">Iniciando…</string>
+    <string name="feature_overview_conflict_private_dns">DNS privado (%1$s) activo; puede omitir el filtrado DNS.</string>
+    <string name="feature_overview_conflict_private_dns_auto">DNS privado activo; puede omitir el filtrado DNS.</string>
+    <string name="feature_overview_conflict_captive_portal">Portal cautivo detectado; inicia sesión en el Wi-Fi primero.</string>
+    <string name="feature_overview_conflict_always_on_vpn">Otra VPN siempre activa (%1$s) está en uso y puede interferir con el filtrado.</string>
 </resources>

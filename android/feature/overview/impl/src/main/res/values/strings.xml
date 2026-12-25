@@ -163,4 +163,8 @@
     <string name="feature_overview_app_list_withheld_title">Most apps aren’t filtered</string>
     <string name="feature_overview_app_list_withheld_text">The system hasn’t allowed ADBlocker to read the list of installed apps. They are filtered once it is allowed.</string>
     <string name="feature_overview_lists_updating">Updating…</string>
+    <string name="feature_overview_conflict_private_dns">Private DNS (%1$s) is active and may bypass DNS filtering.</string>
+    <string name="feature_overview_conflict_private_dns_auto">Private DNS is active and may bypass DNS filtering.</string>
+    <string name="feature_overview_conflict_captive_portal">Captive portal detected — sign in to Wi-Fi before filtering works normally.</string>
+    <string name="feature_overview_conflict_always_on_vpn">Another always-on VPN (%1$s) is active and may conflict with filtering.</string>
 </resources>

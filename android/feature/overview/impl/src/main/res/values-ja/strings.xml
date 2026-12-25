@@ -122,4 +122,8 @@
     <string name="feature_overview_lists_updating">更新中…</string>
     <string name="feature_overview_service_resources">%1$s · %2$d MiB RAM · %3$d 秒 CPU</string>
     <string name="feature_overview_service_starting">起動中…</string>
+    <string name="feature_overview_conflict_private_dns">プライベート DNS (%1$s) が有効なため、DNS フィルタリングを回避する場合があります。</string>
+    <string name="feature_overview_conflict_private_dns_auto">プライベート DNS が有効なため、DNS フィルタリングを回避する場合があります。</string>
+    <string name="feature_overview_conflict_captive_portal">キャプティブポータルを検出 — 先に Wi-Fi にサインインしてください。</string>
+    <string name="feature_overview_conflict_always_on_vpn">別の常時接続 VPN (%1$s) が有効で、フィルタリングと競合する場合があります。</string>
 </resources>

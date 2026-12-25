@@ -122,4 +122,8 @@
     <string name="feature_overview_lists_updating">Đang cập nhật…</string>
     <string name="feature_overview_service_resources">%1$s · %2$d MiB RAM · %3$d giây CPU</string>
     <string name="feature_overview_service_starting">Đang khởi động…</string>
+    <string name="feature_overview_conflict_private_dns">DNS riêng tư (%1$s) đang bật và có thể bỏ qua lọc DNS.</string>
+    <string name="feature_overview_conflict_private_dns_auto">DNS riêng tư đang bật và có thể bỏ qua lọc DNS.</string>
+    <string name="feature_overview_conflict_captive_portal">Phát hiện cổng đăng nhập Wi-Fi — hãy đăng nhập mạng trước.</string>
+    <string name="feature_overview_conflict_always_on_vpn">VPN luôn bật khác (%1$s) đang chạy và có thể xung đột với bộ lọc.</string>
 </resources>

@@ -122,4 +122,8 @@
     <string name="feature_overview_lists_updating">正在更新…</string>
     <string name="feature_overview_service_resources">%1$s · %2$d MiB RAM · %3$d 秒 CPU</string>
     <string name="feature_overview_service_starting">正在启动…</string>
+    <string name="feature_overview_conflict_private_dns">已启用私人 DNS（%1$s），可能绕过 DNS 过滤。</string>
+    <string name="feature_overview_conflict_private_dns_auto">已启用私人 DNS，可能绕过 DNS 过滤。</string>
+    <string name="feature_overview_conflict_captive_portal">检测到登录门户，请先登录 Wi-Fi。</string>
+    <string name="feature_overview_conflict_always_on_vpn">另一个始终开启的 VPN（%1$s）正在运行，可能与过滤冲突。</string>
 </resources>

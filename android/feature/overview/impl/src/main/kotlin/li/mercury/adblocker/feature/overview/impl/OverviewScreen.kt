@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -44,9 +45,13 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
@@ -84,9 +89,12 @@ fun OverviewScreen(
     val batteryExemption = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { viewModel.refresh() }
     // Asked for from the notice only: the Overview does not raise the system's request by itself.
     val allowAppList = rememberAppListAccess((state as? OverviewUiState.Ready)?.notice == OverviewNotice.AppListWithheld, viewModel::refresh, askAtOnce = false)
+    val context = LocalContext.current
+    var networkConflicts by remember { mutableStateOf<List<NetworkConflict>>(emptyList()) }
     // Back from elsewhere, at once rather than at the next tick.
     LifecycleStartEffect(viewModel) {
         viewModel.onStart()
+        networkConflicts = NetworkConflictDetector.inspect(context)
         onStopOrDispose {}
     }
     OverviewScreen(
@@ -114,6 +122,7 @@ fun OverviewScreen(
         onOpenHttps = onOpenHttps,
         onDownloadLists = viewModel::downloadLists,
         onAllowAppList = allowAppList,
+        networkConflicts = networkConflicts,
     )
 }
 
@@ -137,6 +146,7 @@ internal fun OverviewScreen(
     onOpenHttps: () -> Unit = {},
     onDownloadLists: () -> Unit = {},
     onAllowAppList: () -> Unit = {},
+    networkConflicts: List<NetworkConflict> = emptyList(),
 ) {
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     Scaffold(
@@ -187,6 +197,7 @@ internal fun OverviewScreen(
                     state = shown,
                     actions = HeroActions(onPause, onResume, onStartService, onTurnOnAgain, onReconnect),
                     notices = NoticeActions(onDismissNotice, onSwitchToRoot, onBatteryExemption, onDownloadLists, onOpenFilters, onAllowAppList),
+                    networkConflicts = networkConflicts,
                     onOpenApp = onOpenApp,
                     onOpenFilters = onOpenFilters,
                     onOpenSettings = onOpenSettings,
@@ -203,6 +214,7 @@ private fun OverviewContent(
     state: OverviewUiState.Ready,
     actions: HeroActions,
     notices: NoticeActions,
+    networkConflicts: List<NetworkConflict>,
     onOpenApp: (String) -> Unit,
     onOpenFilters: () -> Unit,
     onOpenSettings: () -> Unit,
@@ -215,6 +227,9 @@ private fun OverviewContent(
         // Under the status it concerns; it folds away once dismissed or resolved.
         FadeThrough(state.notice, { it }, label = "notice") { notice ->
             if (notice != null) Notice(notice, state.listDownloads, notices) else Spacer(Modifier.fillMaxWidth())
+        }
+        if (networkConflicts.isNotEmpty()) {
+            NetworkConflictLine(networkConflicts)
         }
         Spacer(Modifier.height(12.dp))
         TodayCard(state.stats)
@@ -248,6 +263,47 @@ private fun OverviewContent(
         ) {
             Column(Modifier.weight(1f).widthIn(max = 560.dp)) { first() }
             Column(Modifier.weight(1f).widthIn(max = 560.dp).padding(top = 8.dp)) { second() }
+        }
+    }
+}
+
+@Composable
+private fun NetworkConflictLine(conflicts: List<NetworkConflict>) {
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(top = 8.dp, start = 4.dp, end = 4.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        conflicts.forEach { conflict ->
+            val text = when (conflict) {
+                is NetworkConflict.PrivateDns -> {
+                    val host = conflict.serverName
+                    if (host != null) {
+                        stringResource(R.string.feature_overview_conflict_private_dns, host)
+                    } else {
+                        stringResource(R.string.feature_overview_conflict_private_dns_auto)
+                    }
+                }
+
+                NetworkConflict.CaptivePortal -> stringResource(R.string.feature_overview_conflict_captive_portal)
+
+                is NetworkConflict.ForeignAlwaysOnVpn -> stringResource(R.string.feature_overview_conflict_always_on_vpn, conflict.packageName)
+            }
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Icon(
+                    imageVector = AdbIcons.Warning,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.tertiary,
+                    modifier = Modifier.size(16.dp),
+                )
+                Text(
+                    text = text,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
     }
 }

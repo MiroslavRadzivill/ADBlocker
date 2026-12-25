@@ -122,4 +122,8 @@
     <string name="feature_overview_lists_updating">Memperbarui…</string>
     <string name="feature_overview_service_resources">%1$s · %2$d MiB RAM · %3$d dtk CPU</string>
     <string name="feature_overview_service_starting">Memulai…</string>
+    <string name="feature_overview_conflict_private_dns">DNS Pribadi (%1$s) aktif dan dapat melewati penyaringan DNS.</string>
+    <string name="feature_overview_conflict_private_dns_auto">DNS Pribadi aktif dan dapat melewati penyaringan DNS.</string>
+    <string name="feature_overview_conflict_captive_portal">Portal captive terdeteksi — masuk ke Wi-Fi terlebih dahulu.</string>
+    <string name="feature_overview_conflict_always_on_vpn">VPN selalu aktif lain (%1$s) sedang berjalan dan dapat mengganggu penyaringan.</string>
 </resources>
