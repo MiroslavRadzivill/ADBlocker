@@ -866,6 +866,7 @@ mod tests {
                     https: false,
                     cosmetic: true,
                     quic_allow: true,
+                    mimic: false,
                 },
             )]),
             sources: vec![],

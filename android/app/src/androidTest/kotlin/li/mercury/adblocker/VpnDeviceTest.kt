@@ -155,7 +155,7 @@ class VpnDeviceTest {
             val first = LocalDate.now(zone).minusDays(6)
             val starts = List(8) { first.plusDays(it.toLong()).atStartOfDay(zone).toEpochSecond() }
             val overview = abd.overview(starts)
-            assertEquals(abd.status(), overview.status)
+            assertEquals(abd.status().copy(resources = null), overview.status.copy(resources = null))
             assertEquals(abd.stats(starts), overview.stats)
             assertEquals(abd.lists(), overview.lists)
             assertEquals("true failed", https(waitForVpn = true))

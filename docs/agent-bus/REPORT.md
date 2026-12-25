@@ -1,0 +1,49 @@
+# Отчёт по Задаче 001: `ACCESS_LOCAL_NETWORK` + SVCB/`Alt-Svc` + мимикрия + Canary Diff
+
+Исполнитель: Antigravity (после проверки `docs/agent-bus/TASK.md` от `ba7cca2`).
+
+## Коммиты (в `main`)
+- `e44b56b` — `ACCESS_LOCAL_NETWORK` в манифесте, `abd-engine/src/dns/svcb.rs` (RFC 9460 wire-перезапись 64/65), `Alt-Svc` `h3` stripper в `forward.rs`, Canary Diff (`filter/canary.rs`, `filter/load.rs::publish_with_canary`, `live.rs::buffered_allowed_hosts`).
+- `cd46978` — правка `clippy::chunks-exact-to-as-chunks` (`val.as_chunks::<2>()`) и разбиение `rewrite_svcb_rdata` под лимит `too-many-lines-threshold = 80`.
+- `35f650b` — добавление `android.permission.ACCESS_LOCAL_NETWORK` в `android/app/release-badging.txt` под `checkReleaseBadging`.
+- *(текущий коммит)* — фикс флака `VpnDeviceTest.kt:158` (`copy(resources = null)` против колебаний `rssKb` ~88 КБ) и **opt-in** мимикрия `mimic=on`/`mimic=off` (`AppPolicy::mimic = false` по умолчанию).
+
+## Детали реализации
+
+### 1. `ACCESS_LOCAL_NETWORK` (Android 17 / `targetSdk 37`)
+- `android/app/src/main/AndroidManifest.xml` и `android/app/release-badging.txt`.
+- Проверка автостарта VPN на реальном Android 17 устройстве остаётся за пользователем (в эмуляторе CI гоняется Android 15).
+
+### 2. SVCB/HTTPS hint firewall (RFC 9460)
+- `abd-engine/src/dns/svcb.rs`: `strip_quic_hints(&[u8]) -> Option<Vec<u8>>` — zero-alloc `None`, когда правок нет.
+- Вырезает `h3`/`h3-*` из `alpn` (сохраняя `h2` и др.; при одном `h3` убирает ключ `alpn`), удаляет `ipv4hint`/`ipv6hint`.
+- Не трогает `AliasMode` (`priority == 0`), параметры `ech`/`port` и ключи, перечисленные в `mandatory` (key `0`).
+- Подключено на всех трёх путях при `!quic_allowed(uid)`: DoH (`doh.rs`), UDP и TCP DNS (`abd/src/dns/listen.rs`, `serve.rs`) без искажения метрики `AliasBlocked`.
+
+### 3. `Alt-Svc: h3=...` в расшифрованных ответах
+- `abd-engine/src/mitm/request/forward.rs`: `strip_alt_svc_h3` вызывается из `apply_response_headers` при `!shared.ctx.app_quic_allowed(shared.uid)`.
+- Сохраняет не-`h3` записи и явный `Alt-Svc: clear`.
+
+### 4. Opt-in мимикрия (`mimic=on`) вместо пустого `403`
+- `abd-engine/src/app_policy.rs`: новый ключ `Key::Mimic` (`mimic: bool`, default `false`).
+- `abd-engine/src/mitm/mod.rs`: `Ctx::app_mimic_enabled(&str)`.
+- `abd-engine/src/mitm/request/response.rs`: при `redirect.is_none()` и `app_mimic_enabled(package)` возвращает:
+  - `script` / `.js` / `.mjs` → `200`, `application/javascript; charset=utf-8`, `/* */`
+  - `stylesheet` / `.css` → `200`, `text/css; charset=utf-8`, `/* */`
+  - `.gif` → `200`, `image/gif`, валидный 1×1 GIF (`43` Б)
+  - `image` / `.png` → `200`, `image/png`, валидный 1×1 PNG (`68` Б, проверен CRC32)
+  - `xmlhttprequest` / `fetch` / `beacon` / `.json` → `200`, `application/json; charset=utf-8`, `{}`
+  - остальное → `204 No Content` (`ACAO: *`, `Cache-Control: no-store`).
+- `abd-engine/src/mitm/request/target.rs::guard_domain`: `204` вместо `403` при `app_mimic_enabled`.
+- Явные правила `redirect=` сохраняют приоритет над мимикрией.
+
+### 5. Canary Diff
+- `abd-engine/src/filter/canary.rs` (`newly_blocked_active_hosts`), `filter/load.rs::publish_with_canary`, `live.rs::buffered_allowed_hosts()`.
+
+### 6. Фикс флака CI
+- `android/app/src/androidTest/kotlin/li/mercury/adblocker/VpnDeviceTest.kt:158`: сравнение `status.copy(resources = null)`, т.к. `DaemonResources.rssKb` плавал между двумя последовательными вызовами (`239448` vs `239360` КБ).
+
+## Проверки и статус
+- В прогоне `51796487804` (`35f650b`) джоба `Build and test` полностью `success` (`clippy`, `too-many-lines`, `cargo test`, `check-engine-jni.sh`, `cargo-deny`, `checkReleaseBadging`, `Verify app screenshots`, `Check Root filtering`).
+- Новый прогон CI будет запущен после пуша этого пакета; результат допишем или проверит Muse в `REVIEW.md`.
+- **Не сделано / следующим шагом:** UI-переключатель для `mimic=on` в приложении и `publish_with_canary` предупреждение в UI (ядро полностью готово и покрыто тестами); проверка `ACCESS_LOCAL_NETWORK` автостарта на реальном Android 17.

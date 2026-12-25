@@ -354,6 +354,15 @@ impl Ctx {
             .quic_allowed(&identity)
     }
 
+    /// Whether the user opted this app into type-aware benign block responses.
+    pub fn app_mimic_enabled(&self, package: &str) -> bool {
+        self.selection
+            .app_policies
+            .read()
+            .unwrap()
+            .mimic_enabled(package)
+    }
+
     pub fn dns_config(&self) -> Arc<DnsConfig> {
         self.selection.dns.read().unwrap().clone()
     }

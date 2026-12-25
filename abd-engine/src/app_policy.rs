@@ -38,6 +38,7 @@ pub enum Key {
     Https,
     Cosmetic,
     Quic,
+    Mimic,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -48,6 +49,10 @@ pub struct AppPolicy {
     /// retries over TCP. Opt-in: QUIC traffic is not filtered.
     #[serde(default)]
     pub quic_allow: bool,
+    /// Answer blocked HTTPS requests with benign type-aware stubs (204 / {} /
+    /// empty JS/CSS / 1x1 image) instead of empty 403. Opt-in per app.
+    #[serde(default)]
+    pub mimic: bool,
 }
 
 impl Default for AppPolicy {
@@ -56,13 +61,14 @@ impl Default for AppPolicy {
             https: true,
             cosmetic: true,
             quic_allow: false,
+            mimic: false,
         }
     }
 }
 
 impl AppPolicy {
     pub fn is_default(self) -> bool {
-        self.https && self.cosmetic && !self.quic_allow
+        self.https && self.cosmetic && !self.quic_allow && !self.mimic
     }
 }
 
@@ -100,6 +106,8 @@ impl AppPolicies {
                     "cosmetic=on" => policy.cosmetic = true,
                     "quic=allow" => policy.quic_allow = true,
                     "quic=refuse" => policy.quic_allow = false,
+                    "mimic=on" => policy.mimic = true,
+                    "mimic=off" => policy.mimic = false,
                     _ => {}
                 }
             }
@@ -126,6 +134,10 @@ impl AppPolicies {
         self.get(identity).quic_allow
     }
 
+    pub fn mimic_enabled(&self, identity: &str) -> bool {
+        self.get(identity).mimic
+    }
+
     pub fn entries(&self) -> &BTreeMap<String, AppPolicy> {
         &self.entries
     }
@@ -146,6 +158,9 @@ impl AppPolicies {
             if policy.quic_allow {
                 out.push_str(" quic=allow");
             }
+            if policy.mimic {
+                out.push_str(" mimic=on");
+            }
             out.push('\n');
         }
         out
@@ -162,6 +177,7 @@ impl AppPolicies {
             Key::Https => entry.https = enabled,
             Key::Cosmetic => entry.cosmetic = enabled,
             Key::Quic => entry.quic_allow = enabled,
+            Key::Mimic => entry.mimic = enabled,
         }
         if entry.is_default() {
             policies.entries.remove(identity);
@@ -237,6 +253,14 @@ mod tests {
                 .unwrap()
                 .quic_allowed("com.example.bank")
         );
+
+        assert!(!AppPolicies::try_load(&file).unwrap().mimic_enabled("com.example.bank"));
+        AppPolicies::set(&file, "com.example.bank", Key::Mimic, true).unwrap();
+        let loaded = AppPolicies::try_load(&file).unwrap();
+        assert!(loaded.mimic_enabled("com.example.bank"));
+        assert!(!loaded.mimic_enabled("10:com.example.work"));
+        AppPolicies::set(&file, "com.example.bank", Key::Mimic, false).unwrap();
+        assert!(!AppPolicies::try_load(&file).unwrap().mimic_enabled("com.example.bank"));
 
         AppPolicies::set(&file, "com.example.bank", Key::Https, true).unwrap();
         let loaded = AppPolicies::try_load(&file).unwrap();

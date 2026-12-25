@@ -30,6 +30,9 @@ use crate::rewrite::RewritePlan;
 impl MatchedRequest<'_> {
     pub(super) fn blocked(&self, decision: RequestDecision<'_>) -> Response<Body> {
         self.record(&decision);
+        if decision.redirect.is_none() && self.shared.ctx.app_mimic_enabled(&self.shared.package) {
+            return mimic_response(decision.kind, &self.url);
+        }
         blocked(decision.redirect)
     }
 
@@ -207,4 +210,95 @@ pub(super) fn empty(status: StatusCode) -> Response<Body> {
     let mut resp = Response::new(Full::new(Bytes::new()).map_err(|e| match e {}).boxed());
     *resp.status_mut() = status;
     resp
+}
+
+const EMPTY_GIF_1X1: &[u8] = b"GIF89a\x01\x00\x01\x00\x80\x00\x00\x00\x00\x00\xff\xff\xff!\xf9\x04\x01\x00\x00\x00\x00,\x00\x00\x00\x00\x01\x00\x01\x00\x00\x02\x02D\x01\x00;";
+const EMPTY_PNG_1X1: &[u8] = b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x06\x00\x00\x00\x1f\x15\xc4\x89\x00\x00\x00\x0bIDATx\xdac`\x00\x02\x00\x00\x05\x00\x01\xe9\xfa\xdc\xd8\x00\x00\x00\x00IEND\xaeB`\x82";
+
+fn url_path_ext(url: &str) -> &str {
+    let without_query = url.split(['?', '#']).next().unwrap_or(url);
+    let last_seg = without_query.rsplit('/').next().unwrap_or("");
+    last_seg
+        .rsplit_once('.')
+        .map_or("", |(_, ext)| ext)
+}
+
+fn mimic_response(kind: RequestKind, url: &str) -> Response<Body> {
+    let ext = url_path_ext(url);
+    let kind_str = match kind {
+        RequestKind::Known(s) => s,
+        RequestKind::Assumed => "",
+    };
+    let (content_type, body): (&'static str, &'static [u8]) = if kind_str == "script"
+        || ext.eq_ignore_ascii_case("js")
+        || ext.eq_ignore_ascii_case("mjs")
+    {
+        ("application/javascript; charset=utf-8", b"/* */")
+    } else if kind_str == "stylesheet" || ext.eq_ignore_ascii_case("css") {
+        ("text/css; charset=utf-8", b"/* */")
+    } else if ext.eq_ignore_ascii_case("gif") {
+        ("image/gif", EMPTY_GIF_1X1)
+    } else if kind_str == "image" || ext.eq_ignore_ascii_case("png") {
+        ("image/png", EMPTY_PNG_1X1)
+    } else if matches!(kind_str, "xmlhttprequest" | "fetch" | "beacon")
+        || ext.eq_ignore_ascii_case("json")
+    {
+        ("application/json; charset=utf-8", b"{}")
+    } else {
+        let mut resp = empty(StatusCode::NO_CONTENT);
+        resp.headers_mut()
+            .insert(ACCESS_CONTROL_ALLOW_ORIGIN, HeaderValue::from_static("*"));
+        resp.headers_mut()
+            .insert(CACHE_CONTROL, HeaderValue::from_static("no-store"));
+        return resp;
+    };
+
+    Response::builder()
+        .status(StatusCode::OK)
+        .header(CONTENT_TYPE, content_type)
+        .header(CONTENT_LENGTH, body.len())
+        .header(ACCESS_CONTROL_ALLOW_ORIGIN, "*")
+        .header(CACHE_CONTROL, "no-store")
+        .body(Full::new(Bytes::from_static(body)).map_err(|e| match e {}).boxed())
+        .expect("fixed mimic response headers")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn mimic_returns_type_aware_benign_stubs() {
+        let js = mimic_response(RequestKind::Known("script"), "https://a.example/t.js");
+        assert_eq!(js.status(), StatusCode::OK);
+        assert_eq!(
+            js.headers().get(CONTENT_TYPE).unwrap(),
+            "application/javascript; charset=utf-8"
+        );
+
+        let css = mimic_response(RequestKind::Assumed, "https://a.example/ad.css?v=1");
+        assert_eq!(css.status(), StatusCode::OK);
+        assert_eq!(
+            css.headers().get(CONTENT_TYPE).unwrap(),
+            "text/css; charset=utf-8"
+        );
+
+        let json = mimic_response(RequestKind::Known("xmlhttprequest"), "https://a.example/e");
+        assert_eq!(json.status(), StatusCode::OK);
+        assert_eq!(
+            json.headers().get(CONTENT_TYPE).unwrap(),
+            "application/json; charset=utf-8"
+        );
+
+        let png = mimic_response(RequestKind::Known("image"), "https://a.example/px");
+        assert_eq!(png.headers().get(CONTENT_TYPE).unwrap(), "image/png");
+        assert_eq!(png.headers().get(CONTENT_LENGTH).unwrap(), "68");
+
+        let gif = mimic_response(RequestKind::Known("image"), "https://a.example/px.gif");
+        assert_eq!(gif.headers().get(CONTENT_TYPE).unwrap(), "image/gif");
+        assert_eq!(gif.headers().get(CONTENT_LENGTH).unwrap(), "43");
+
+        let other = mimic_response(RequestKind::Known("other"), "https://a.example/ping");
+        assert_eq!(other.status(), StatusCode::NO_CONTENT);
+    }
 }

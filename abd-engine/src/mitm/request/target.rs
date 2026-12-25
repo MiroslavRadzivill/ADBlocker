@@ -137,7 +137,12 @@ pub(super) fn guard_domain(
         .stats
         .count(Some(package), Counter::HostsBlocked);
     ctx.services.live.host_blocked(package, host);
-    Some(empty(StatusCode::FORBIDDEN))
+    let status = if ctx.app_mimic_enabled(package) {
+        StatusCode::NO_CONTENT
+    } else {
+        StatusCode::FORBIDDEN
+    };
+    Some(empty(status))
 }
 
 /// The address a request is for and its host: for a decrypted one, the
