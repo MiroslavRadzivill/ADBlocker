@@ -93,4 +93,6 @@
     <string name="feature_appdetail_coverage_other">Diğer</string>
     <string name="feature_appdetail_quic">QUIC\'e izin ver</string>
     <string name="feature_appdetail_quic_text">Bu uygulamanın reddedilmek yerine QUIC (UDP 443) kullanmasına izin ver; QUIC trafiği filtrelenmez</string>
+    <string name="feature_appdetail_mimic">Engellenen yanıtları taklit et</string>
+    <string name="feature_appdetail_mimic_text">Engellenen isteklerde 403 yerine zararsız yer tutucular (204, {}, /* */, 1×1) döndür</string>
 </resources>

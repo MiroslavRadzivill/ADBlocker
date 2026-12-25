@@ -93,4 +93,6 @@
     <string name="feature_appdetail_coverage_other">기타</string>
     <string name="feature_appdetail_quic">QUIC 허용</string>
     <string name="feature_appdetail_quic_text">차단하지 않고 이 앱이 QUIC (UDP 443)을 사용하도록 허용합니다. QUIC 트래픽은 필터링되지 않습니다</string>
+    <string name="feature_appdetail_mimic">차단 응답 위장</string>
+    <string name="feature_appdetail_mimic_text">차단된 요청에 403 대신 안전한 더미 응답(204, {}, /* */, 1×1)을 반환합니다</string>
 </resources>

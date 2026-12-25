@@ -93,4 +93,6 @@
     <string name="feature_appdetail_coverage_other">其他</string>
     <string name="feature_appdetail_quic">允许 QUIC</string>
     <string name="feature_appdetail_quic_text">允许此应用使用 QUIC (UDP 443) 而不拒绝；QUIC 流量不会被过滤</string>
+    <string name="feature_appdetail_mimic">模拟已屏蔽的响应</string>
+    <string name="feature_appdetail_mimic_text">对已屏蔽的请求返回无害占位内容（204、{}、/* */、1×1）而非 403</string>
 </resources>

@@ -52,6 +52,6 @@
   3. **UI-переключатель `mimic=on`:** прокинут сквозным образом:
      - Rust: `cli/app.rs` (`abd app mimic <pkg> on|off`), `protocol.rs` (`App::mimic_enabled`, `skip_serializing_if = "Option::is_none"`).
      - Android: `Daemon.kt` (`FilteredApp.mimicEnabled`), `AbdProtocol.kt`, `AbdClient.kt` (`setAppMimic`), `AppsRepository.kt`, `AppDetailViewModel.kt` (`setMimicEnabled`), `AppDetailScreen.kt`, `AppOverrides.kt` (`SegmentedGroup(4)`).
-     - Строки: `values/strings.xml` (с `tools:ignore="MissingTranslation"`, чтобы пройти `:app:lintRelease` без машинного перевода на 10 лишних локалей) и `values-ru/strings.xml`.
+     - Строки: `feature_appdetail_mimic` / `feature_appdetail_mimic_text` добавлены во все 13 локалей `feature/appdetail/impl` (`TranslationCheckerTest` требует 100% покрытие без обхода через `tools:ignore="MissingTranslation"`).
 - Новый прогон CI будет запущен сразу после пуша этого пакета.
 - **Остаётся за пользователем / следующим шагом:** живая проверка CORS на трекере и `ACCESS_LOCAL_NETWORK` автостарта на Android 17; `publish_with_canary` предупреждение в UI; Read-Only Causal Bus после зелёной базы.

@@ -93,4 +93,6 @@
     <string name="feature_appdetail_coverage_other">Autre</string>
     <string name="feature_appdetail_quic">Autoriser QUIC</string>
     <string name="feature_appdetail_quic_text">Autoriser cette application à utiliser QUIC (UDP 443) au lieu de le refuser ; le trafic QUIC n\'est pas filtré</string>
+    <string name="feature_appdetail_mimic">Simuler les réponses bloquées</string>
+    <string name="feature_appdetail_mimic_text">Répondre par des substituts inoffensifs (204, {}, /* */, 1×1) au lieu de 403 pour les requêtes bloquées</string>
 </resources>

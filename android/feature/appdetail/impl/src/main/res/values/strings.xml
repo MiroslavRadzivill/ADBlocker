@@ -13,7 +13,7 @@
      You should have received a copy of the GNU General Public License
      along with this program. If not, see <https://www.gnu.org/licenses/>.
 -->
-<resources xmlns:tools="http://schemas.android.com/tools">
+<resources>
     <string name="feature_appdetail_back">Back</string>
     <!-- %1$s is the app label or package name of the app to launch. -->
     <string name="feature_appdetail_open">Open %1$s</string>
@@ -80,8 +80,8 @@
     <string name="feature_appdetail_cosmetic_text">Apply cosmetic rules and scriptlets on decrypted pages</string>
     <string name="feature_appdetail_quic">Allow QUIC</string>
     <string name="feature_appdetail_quic_text">Let this app use QUIC (UDP 443) instead of refusing it; QUIC traffic is not filtered</string>
-    <string name="feature_appdetail_mimic" tools:ignore="MissingTranslation">Mimic blocked responses</string>
-    <string name="feature_appdetail_mimic_text" tools:ignore="MissingTranslation">Reply with benign stubs (204, {}, /* */, 1×1) instead of 403 for blocked requests</string>
+    <string name="feature_appdetail_mimic">Mimic blocked responses</string>
+    <string name="feature_appdetail_mimic_text">Reply with benign stubs (204, {}, /* */, 1×1) instead of 403 for blocked requests</string>
     <string name="feature_appdetail_level_app_https_off">HTTPS filtering is off for this app. Only whole domains are blocked.</string>
     <string name="feature_appdetail_coverage_title">Filtering details · 7 days</string>
     <string name="feature_appdetail_coverage_open">Expanded</string>
