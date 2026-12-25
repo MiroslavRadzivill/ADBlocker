@@ -91,4 +91,6 @@
     <string name="feature_appdetail_coverage_untrusted">Vertrauen der App fehlt</string>
     <string name="feature_appdetail_coverage_unverified">Server nicht verifiziert</string>
     <string name="feature_appdetail_coverage_other">Sonstige</string>
+    <string name="feature_appdetail_quic">QUIC erlauben</string>
+    <string name="feature_appdetail_quic_text">Dieser App QUIC (UDP 443) erlauben, statt es abzulehnen; QUIC-Datenverkehr wird nicht gefiltert</string>
 </resources>

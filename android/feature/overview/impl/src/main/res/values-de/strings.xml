@@ -132,4 +132,6 @@
     <string name="feature_overview_app_list_withheld_title">Die meisten Apps werden nicht gefiltert</string>
     <string name="feature_overview_app_list_withheld_text">Das System hat ADBlocker den Zugriff auf die Liste installierter Apps nicht erlaubt. Die Apps werden gefiltert, sobald der Zugriff erlaubt ist.</string>
     <string name="feature_overview_lists_updating">Wird aktualisiert…</string>
+    <string name="feature_overview_service_resources">%1$s · %2$d MiB RAM · %3$d s CPU</string>
+    <string name="feature_overview_service_starting">Wird gestartet…</string>
 </resources>

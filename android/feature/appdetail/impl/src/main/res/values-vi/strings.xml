@@ -91,4 +91,6 @@
     <string name="feature_appdetail_coverage_untrusted">Ứng dụng chưa tin cậy</string>
     <string name="feature_appdetail_coverage_unverified">Chưa xác minh máy chủ</string>
     <string name="feature_appdetail_coverage_other">Khác</string>
+    <string name="feature_appdetail_quic">Cho phép QUIC</string>
+    <string name="feature_appdetail_quic_text">Cho phép ứng dụng này dùng QUIC (UDP 443) thay vì từ chối; lưu lượng QUIC không được lọc</string>
 </resources>

@@ -201,4 +201,58 @@
     </plurals>
     <string name="feature_filters_auto_exclusions_title">Certificate pinning dan sertifikat EV</string>
     <string name="feature_filters_auto_exclusions_text">Tetap terenkripsi otomatis. Atur ulang host yang disematkan dari halaman tiap aplikasi.</string>
+    <string name="feature_filters_presets_header">Prasetel</string>
+    <string name="feature_filters_presets_supporting">Titik awal opsional. Tidak ada yang berubah hingga Anda menerapkannya.</string>
+    <string name="feature_filters_presets_unavailable">Prasetel memerlukan layanan penyaringan yang lebih baru.</string>
+    <string name="feature_filters_preset_light">Ringan</string>
+    <string name="feature_filters_preset_light_summary">Sedikit daftar, memori dan risiko gangguan paling rendah</string>
+    <string name="feature_filters_preset_balanced">Seimbang</string>
+    <string name="feature_filters_preset_balanced_summary">Set bawaan: iklan, pelacakan, dan daftar seluler</string>
+    <string name="feature_filters_preset_strict">Ketat</string>
+    <string name="feature_filters_preset_strict_summary">Seimbang ditambah gangguan, cookie, sosial, dan pelacakan URL</string>
+    <string name="feature_filters_preset_apply_title">Terapkan %1$s?</string>
+    <string name="feature_filters_preset_apply_text">Daftar bawaan prasetel akan diaktifkan dan daftar bawaan lain dinonaktifkan. Langganan Anda sendiri tetap sama. Daftar yang baru diaktifkan segera diunduh.</string>
+    <string name="feature_filters_preset_apply">Terapkan prasetel</string>
+    <string name="feature_filters_preset_applied">Prasetel diterapkan. Mengunduh daftar.</string>
+    <string name="feature_filters_preset_applying">Menerapkan…</string>
+    <string name="feature_filters_doctor_header">Uji mandiri</string>
+    <string name="feature_filters_doctor_supporting">Memeriksa penyaringan, daftar, dan jeda di perangkat ini. Tanpa jaringan.</string>
+    <string name="feature_filters_doctor_run">Jalankan pemeriksaan</string>
+    <string name="feature_filters_doctor_running">Memeriksa…</string>
+    <string name="feature_filters_doctor_unavailable">Uji mandiri memerlukan layanan penyaringan yang lebih baru.</string>
+    <string name="feature_filters_doctor_daemon_ok">Penyaringan berjalan</string>
+    <string name="feature_filters_doctor_daemon_fail">Penyaringan tidak berjalan — lalu lintas lewat tanpa filter</string>
+    <string name="feature_filters_doctor_lists">%1$d daftar, %2$d kesalahan</string>
+    <string name="feature_filters_doctor_lists_none">Tidak ada daftar yang aktif</string>
+    <string name="feature_filters_doctor_fresh_ok">Daftar sudah terbaru</string>
+    <string name="feature_filters_doctor_pauses_ok">Tidak ada jeda global</string>
+    <string name="feature_filters_doctor_pauses_fail">Penyaringan dijeda untuk semua aplikasi</string>
+    <string name="feature_filters_bisect_header">Ada yang bermasalah</string>
+    <string name="feature_filters_bisect_supporting">Mencari daftar yang merusak aplikasi: setengah daftar yang dicurigai dimatikan tiap langkah dan Anda menentukan apakah sudah normal. Daftar dipulihkan jika dibatalkan.</string>
+    <string name="feature_filters_bisect_app_hint">Paket aplikasi yang bermasalah (opsional)</string>
+    <string name="feature_filters_bisect_start">Mulai pencarian</string>
+    <string name="feature_filters_bisect_step">Langkah %1$d: %2$d dari %3$d daftar dicurigai mati. Coba aplikasi — apakah sudah normal?</string>
+    <string name="feature_filters_bisect_works">Berfungsi</string>
+    <string name="feature_filters_bisect_broken">Masih bermasalah</string>
+    <string name="feature_filters_bisect_found">Penyebabnya adalah %1$s. Ini satu-satunya daftar yang dimatikan sekarang; pilih tindakan.</string>
+    <string name="feature_filters_bisect_disable">Biarkan mati</string>
+    <string name="feature_filters_bisect_exclude">Kecualikan aplikasi saja</string>
+    <string name="feature_filters_bisect_keep">Pulihkan semua</string>
+    <string name="feature_filters_bisect_none">Tidak ada satu daftar pun yang menjadi penyebab. Daftar Anda dipulihkan.</string>
+    <string name="feature_filters_bisect_unavailable">Pencarian masalah memerlukan layanan penyaringan yang lebih baru.</string>
+    <string name="feature_filters_attention_header">Perlu perhatian</string>
+    <string name="feature_filters_attention_error">Pembaruan terakhir gagal</string>
+    <string name="feature_filters_attention_pending">Belum diunduh</string>
+    <string name="feature_filters_attention_empty">Diunduh, tetapi tidak ada aturan</string>
+    <string name="feature_filters_attention_not_loaded">Tersimpan, tetapi tidak dimuat mesin</string>
+    <string name="feature_filters_attention_stale">Tidak diperbarui selama 7 hari</string>
+    <plurals name="feature_filters_preset_preview">
+        <item quantity="other">%1$d daftar · %2$s aturan dikenal</item>
+    </plurals>
+    <plurals name="feature_filters_preset_unknown">
+        <item quantity="other">%1$d belum diunduh</item>
+    </plurals>
+    <plurals name="feature_filters_doctor_fresh_fail">
+        <item quantity="other">%1$d daftar tidak diperbarui selama 7 hari</item>
+    </plurals>
 </resources>

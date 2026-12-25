@@ -120,4 +120,6 @@
     <string name="feature_overview_app_list_withheld_title">Sebagian besar aplikasi tidak disaring</string>
     <string name="feature_overview_app_list_withheld_text">Sistem belum mengizinkan ADBlocker membaca daftar aplikasi terinstal. Aplikasi akan disaring setelah izin diberikan.</string>
     <string name="feature_overview_lists_updating">Memperbarui…</string>
+    <string name="feature_overview_service_resources">%1$s · %2$d MiB RAM · %3$d dtk CPU</string>
+    <string name="feature_overview_service_starting">Memulai…</string>
 </resources>

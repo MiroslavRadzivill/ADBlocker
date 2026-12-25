@@ -120,4 +120,6 @@
     <string name="feature_overview_app_list_withheld_title">Hầu hết ứng dụng chưa được lọc</string>
     <string name="feature_overview_app_list_withheld_text">Hệ thống chưa cho phép ADBlocker đọc danh sách ứng dụng đã cài đặt. Các ứng dụng đó sẽ được lọc khi có quyền.</string>
     <string name="feature_overview_lists_updating">Đang cập nhật…</string>
+    <string name="feature_overview_service_resources">%1$s · %2$d MiB RAM · %3$d giây CPU</string>
+    <string name="feature_overview_service_starting">Đang khởi động…</string>
 </resources>

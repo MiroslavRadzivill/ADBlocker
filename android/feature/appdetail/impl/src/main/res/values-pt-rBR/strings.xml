@@ -91,4 +91,6 @@
     <string name="feature_appdetail_coverage_untrusted">O app ainda não confia</string>
     <string name="feature_appdetail_coverage_unverified">Servidor não verificado</string>
     <string name="feature_appdetail_coverage_other">Outro</string>
+    <string name="feature_appdetail_quic">Permitir QUIC</string>
+    <string name="feature_appdetail_quic_text">Permitir que este app use QUIC (UDP 443) em vez de recusar; o tráfego QUIC não é filtrado</string>
 </resources>

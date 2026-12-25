@@ -201,4 +201,58 @@
     </plurals>
     <string name="feature_filters_auto_exclusions_title">憑證釘選與 EV 憑證</string>
     <string name="feature_filters_auto_exclusions_text">自動保持加密。憑證釘選紀錄可在對應「應用程式詳情」中重設。</string>
+    <string name="feature_filters_presets_header">預設</string>
+    <string name="feature_filters_presets_supporting">可選的起始設定。套用前不會變更任何內容。</string>
+    <string name="feature_filters_presets_unavailable">預設功能需要較新版本的過濾服務。</string>
+    <string name="feature_filters_preset_light">輕量</string>
+    <string name="feature_filters_preset_light_summary">清單較少，記憶體佔用與誤封風險最低</string>
+    <string name="feature_filters_preset_balanced">均衡</string>
+    <string name="feature_filters_preset_balanced_summary">預設組合：廣告、追蹤與行動裝置清單</string>
+    <string name="feature_filters_preset_strict">嚴格</string>
+    <string name="feature_filters_preset_strict_summary">均衡加上煩人元素、Cookie、社群與網址追蹤清單</string>
+    <string name="feature_filters_preset_apply_title">套用 %1$s？</string>
+    <string name="feature_filters_preset_apply_text">將啟用此預設的內建清單並停用其他內建清單。您的自訂訂閱保持不變。新啟用的清單將立即下載。</string>
+    <string name="feature_filters_preset_apply">套用預設</string>
+    <string name="feature_filters_preset_applied">已套用預設，正在下載清單。</string>
+    <string name="feature_filters_preset_applying">正在套用…</string>
+    <string name="feature_filters_doctor_header">自我檢查</string>
+    <string name="feature_filters_doctor_supporting">檢查此裝置上的過濾服務、清單與暫停狀態。不需連網。</string>
+    <string name="feature_filters_doctor_run">執行檢查</string>
+    <string name="feature_filters_doctor_running">檢查中…</string>
+    <string name="feature_filters_doctor_unavailable">自我檢查需要較新版本的過濾服務。</string>
+    <string name="feature_filters_doctor_daemon_ok">過濾服務運作中</string>
+    <string name="feature_filters_doctor_daemon_fail">過濾服務未運作 — 流量未經過濾</string>
+    <string name="feature_filters_doctor_lists">%1$d 個清單，%2$d 個錯誤</string>
+    <string name="feature_filters_doctor_lists_none">未啟用任何清單</string>
+    <string name="feature_filters_doctor_fresh_ok">清單已是最新</string>
+    <string name="feature_filters_doctor_pauses_ok">無全域暫停</string>
+    <string name="feature_filters_doctor_pauses_fail">所有應用程式的過濾都已暫停</string>
+    <string name="feature_filters_bisect_header">功能異常排查</string>
+    <string name="feature_filters_bisect_supporting">找出導致應用程式異常的清單：每次停用一半可疑清單，並由您確認是否恢復正常。取消時會還原您的清單。</string>
+    <string name="feature_filters_bisect_app_hint">異常應用程式套件名稱（選填）</string>
+    <string name="feature_filters_bisect_start">開始排查</string>
+    <string name="feature_filters_bisect_step">步驟 %1$d：已停用 %2$d/%3$d 個可疑清單。請測試該應用程式 — 現在正常了嗎？</string>
+    <string name="feature_filters_bisect_works">正常了</string>
+    <string name="feature_filters_bisect_broken">仍然異常</string>
+    <string name="feature_filters_bisect_found">問題清單是 %1$s。目前已僅停用此清單；請選擇後續處理方式。</string>
+    <string name="feature_filters_bisect_disable">保持停用</string>
+    <string name="feature_filters_bisect_exclude">改為排除該應用程式</string>
+    <string name="feature_filters_bisect_keep">全部還原</string>
+    <string name="feature_filters_bisect_none">並非單一清單所致。已還原您的清單。</string>
+    <string name="feature_filters_bisect_unavailable">異常排查需要較新版本的過濾服務。</string>
+    <string name="feature_filters_attention_header">需要注意</string>
+    <string name="feature_filters_attention_error">上次更新失敗</string>
+    <string name="feature_filters_attention_pending">尚未下載</string>
+    <string name="feature_filters_attention_empty">已下載但沒有規則</string>
+    <string name="feature_filters_attention_not_loaded">已儲存但引擎未載入</string>
+    <string name="feature_filters_attention_stale">已超過 7 天未更新</string>
+    <plurals name="feature_filters_preset_preview">
+        <item quantity="other">%1$d 個清單 · %2$s 條已知規則</item>
+    </plurals>
+    <plurals name="feature_filters_preset_unknown">
+        <item quantity="other">%1$d 個尚未下載</item>
+    </plurals>
+    <plurals name="feature_filters_doctor_fresh_fail">
+        <item quantity="other">%1$d 個清單已 7 天未更新</item>
+    </plurals>
 </resources>

@@ -120,4 +120,6 @@
     <string name="feature_overview_app_list_withheld_title">ほとんどのアプリがフィルタリングされていません</string>
     <string name="feature_overview_app_list_withheld_text">システムが ADBlocker にインストール済みアプリの一覧の読み取りを許可していません。許可されるとフィルタリングされます。</string>
     <string name="feature_overview_lists_updating">更新中…</string>
+    <string name="feature_overview_service_resources">%1$s · %2$d MiB RAM · %3$d 秒 CPU</string>
+    <string name="feature_overview_service_starting">起動中…</string>
 </resources>

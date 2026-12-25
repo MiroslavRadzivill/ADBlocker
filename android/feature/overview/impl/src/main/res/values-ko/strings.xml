@@ -120,4 +120,6 @@
     <string name="feature_overview_app_list_withheld_title">대부분의 앱이 필터링되지 않음</string>
     <string name="feature_overview_app_list_withheld_text">시스템이 ADBlocker에 설치된 앱 목록을 읽을 권한을 부여하지 않았습니다. 허용하면 앱이 필터링됩니다.</string>
     <string name="feature_overview_lists_updating">업데이트 중…</string>
+    <string name="feature_overview_service_resources">%1$s · %2$d MiB RAM · %3$d초 CPU</string>
+    <string name="feature_overview_service_starting">시작 중…</string>
 </resources>

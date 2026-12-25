@@ -210,4 +210,61 @@
     </plurals>
     <string name="feature_filters_auto_exclusions_title">Certificate Pinning und EV-Zertifikate</string>
     <string name="feature_filters_auto_exclusions_text">Bleiben automatisch verschlüsselt. Gepinnte Hosts lassen sich auf der jeweiligen App-Seite zurücksetzen.</string>
+    <string name="feature_filters_presets_header">Voreinstellungen</string>
+    <string name="feature_filters_presets_supporting">Optionale Startkonfigurationen. Bis zum Anwenden ändert sich nichts.</string>
+    <string name="feature_filters_presets_unavailable">Voreinstellungen erfordern einen neueren Filterdienst.</string>
+    <string name="feature_filters_preset_light">Leicht</string>
+    <string name="feature_filters_preset_light_summary">Wenige Listen, geringster Speicherverbrauch und niedrigstes Fehler-Risiko</string>
+    <string name="feature_filters_preset_balanced">Ausgewogen</string>
+    <string name="feature_filters_preset_balanced_summary">Standardsatz: Werbung, Tracking und Mobil-Listen</string>
+    <string name="feature_filters_preset_strict">Strikt</string>
+    <string name="feature_filters_preset_strict_summary">Ausgewogen plus Störfaktoren, Cookies, Social und URL-Tracking</string>
+    <string name="feature_filters_preset_apply_title">%1$s anwenden?</string>
+    <string name="feature_filters_preset_apply_text">Die integrierten Listen der Voreinstellung werden aktiviert und andere deaktiviert. Eigene Abonnements bleiben unverändert. Neu aktivierte Listen werden sofort heruntergeladen.</string>
+    <string name="feature_filters_preset_apply">Voreinstellung anwenden</string>
+    <string name="feature_filters_preset_applied">Voreinstellung angewendet. Listen werden heruntergeladen.</string>
+    <string name="feature_filters_preset_applying">Wird angewendet…</string>
+    <string name="feature_filters_doctor_header">Selbsttest</string>
+    <string name="feature_filters_doctor_supporting">Prüft Filterung, Listen und Pausen auf diesem Gerät. Offline.</string>
+    <string name="feature_filters_doctor_run">Prüfung starten</string>
+    <string name="feature_filters_doctor_running">Wird geprüft…</string>
+    <string name="feature_filters_doctor_unavailable">Der Selbsttest erfordert einen neueren Filterdienst.</string>
+    <string name="feature_filters_doctor_daemon_ok">Filterung läuft</string>
+    <string name="feature_filters_doctor_daemon_fail">Filterung läuft nicht — Datenverkehr ist ungefiltert</string>
+    <string name="feature_filters_doctor_lists">%1$d Listen, %2$d Fehler</string>
+    <string name="feature_filters_doctor_lists_none">Keine Listen aktiviert</string>
+    <string name="feature_filters_doctor_fresh_ok">Listen sind aktuell</string>
+    <string name="feature_filters_doctor_pauses_ok">Keine globale Pause</string>
+    <string name="feature_filters_doctor_pauses_fail">Filterung ist für alle Apps pausiert</string>
+    <string name="feature_filters_bisect_header">Etwas funktioniert nicht</string>
+    <string name="feature_filters_bisect_supporting">Findet die Liste, die eine App stört: Die Hälfte der Verdächtigen wird abgeschaltet und du gibst an, ob es wieder klappt. Beim Abbrechen werden alle Listen wiederhergestellt.</string>
+    <string name="feature_filters_bisect_app_hint">Paketname der betroffenen App (optional)</string>
+    <string name="feature_filters_bisect_start">Suche starten</string>
+    <string name="feature_filters_bisect_step">Schritt %1$d: %2$d von %3$d verdächtigen Listen sind aus. Teste die App — funktioniert sie jetzt?</string>
+    <string name="feature_filters_bisect_works">Funktioniert</string>
+    <string name="feature_filters_bisect_broken">Immer noch defekt</string>
+    <string name="feature_filters_bisect_found">Die Ursache ist %1$s. Sie ist jetzt als einzige Liste aus; wähle, was bleiben soll.</string>
+    <string name="feature_filters_bisect_disable">Deaktiviert lassen</string>
+    <string name="feature_filters_bisect_exclude">Stattdessen App ausschließen</string>
+    <string name="feature_filters_bisect_keep">Alles wiederherstellen</string>
+    <string name="feature_filters_bisect_none">Keine einzelne Liste ist schuld. Deine Listen wurden wiederhergestellt.</string>
+    <string name="feature_filters_bisect_unavailable">Die Fehlersuche erfordert einen neueren Filterdienst.</string>
+    <string name="feature_filters_attention_header">Handlungsbedarf</string>
+    <string name="feature_filters_attention_error">Letzte Aktualisierung fehlgeschlagen</string>
+    <string name="feature_filters_attention_pending">Noch nicht heruntergeladen</string>
+    <string name="feature_filters_attention_empty">Heruntergeladen, aber keine Regeln</string>
+    <string name="feature_filters_attention_not_loaded">Gespeichert, aber nicht von der Engine geladen</string>
+    <string name="feature_filters_attention_stale">Seit 7 Tagen nicht aktualisiert</string>
+    <plurals name="feature_filters_preset_preview">
+        <item quantity="one">%1$d Liste · %2$s bekannte Regeln</item>
+        <item quantity="other">%1$d Listen · %2$s bekannte Regeln</item>
+    </plurals>
+    <plurals name="feature_filters_preset_unknown">
+        <item quantity="one">%1$d noch nicht heruntergeladen</item>
+        <item quantity="other">%1$d noch nicht heruntergeladen</item>
+    </plurals>
+    <plurals name="feature_filters_doctor_fresh_fail">
+        <item quantity="one">%1$d Liste seit 7 Tagen nicht aktualisiert</item>
+        <item quantity="other">%1$d Listen seit 7 Tagen nicht aktualisiert</item>
+    </plurals>
 </resources>

@@ -201,4 +201,58 @@
     </plurals>
     <string name="feature_filters_auto_exclusions_title">証明書ピンニングと EV 証明書</string>
     <string name="feature_filters_auto_exclusions_text">自動的に暗号化が維持されます。ピンニング記録は各アプリの詳細画面でリセットできます。</string>
+    <string name="feature_filters_presets_header">プリセット</string>
+    <string name="feature_filters_presets_supporting">任意の開始構成です。適用するまで何も変更されません。</string>
+    <string name="feature_filters_presets_unavailable">プリセットには新しいフィルタリングサービスが必要です。</string>
+    <string name="feature_filters_preset_light">軽量</string>
+    <string name="feature_filters_preset_light_summary">リスト数を抑え、メモリ使用量と不具合リスクを最小限にします</string>
+    <string name="feature_filters_preset_balanced">バランス</string>
+    <string name="feature_filters_preset_balanced_summary">標準セット：広告・トラッキング・モバイル向けリスト</string>
+    <string name="feature_filters_preset_strict">厳格</string>
+    <string name="feature_filters_preset_strict_summary">バランスに加え、迷惑要素・Cookie・SNS・URL 追跡対策</string>
+    <string name="feature_filters_preset_apply_title">%1$s を適用しますか？</string>
+    <string name="feature_filters_preset_apply_text">このプリセットの組み込みリストを有効にし、他の組み込みリストを無効にします。独自の購読はそのままです。新しく有効にしたリストはすぐにダウンロードされます。</string>
+    <string name="feature_filters_preset_apply">プリセットを適用</string>
+    <string name="feature_filters_preset_applied">プリセットを適用しました。リストをダウンロードしています。</string>
+    <string name="feature_filters_preset_applying">適用中…</string>
+    <string name="feature_filters_doctor_header">セルフテスト</string>
+    <string name="feature_filters_doctor_supporting">この端末のフィルタリング・リスト・一時停止状態を確認します。通信は使いません。</string>
+    <string name="feature_filters_doctor_run">チェックを実行</string>
+    <string name="feature_filters_doctor_running">確認中…</string>
+    <string name="feature_filters_doctor_unavailable">セルフテストには新しいフィルタリングサービスが必要です。</string>
+    <string name="feature_filters_doctor_daemon_ok">フィルタリングは稼働中です</string>
+    <string name="feature_filters_doctor_daemon_fail">フィルタリングは停止中です — 通信は未フィルタで通過します</string>
+    <string name="feature_filters_doctor_lists">%1$d 件のリスト、%2$d 件のエラー</string>
+    <string name="feature_filters_doctor_lists_none">有効なリストがありません</string>
+    <string name="feature_filters_doctor_fresh_ok">リストは最新です</string>
+    <string name="feature_filters_doctor_pauses_ok">全体の一時停止はありません</string>
+    <string name="feature_filters_doctor_pauses_fail">すべてのアプリのフィルタリングが一時停止中です</string>
+    <string name="feature_filters_bisect_header">動作不良の調査</string>
+    <string name="feature_filters_bisect_supporting">アプリに問題を引き起こすリストを特定します。候補を半分ずつ無効にして動作を確認します。キャンセルすると元の状態に戻ります。</string>
+    <string name="feature_filters_bisect_app_hint">問題のあるアプリのパッケージ名（任意）</string>
+    <string name="feature_filters_bisect_start">調査を開始</string>
+    <string name="feature_filters_bisect_step">ステップ %1$d：候補 %3$d 件中 %2$d 件を無効化しています。アプリを試してください — 改善しましたか？</string>
+    <string name="feature_filters_bisect_works">正常に動作</string>
+    <string name="feature_filters_bisect_broken">まだ問題あり</string>
+    <string name="feature_filters_bisect_found">原因は %1$s です。現在このリストだけが無効になっています。対応を選んでください。</string>
+    <string name="feature_filters_bisect_disable">無効のままにする</string>
+    <string name="feature_filters_bisect_exclude">代わりにアプリを除外</string>
+    <string name="feature_filters_bisect_keep">すべて元に戻す</string>
+    <string name="feature_filters_bisect_none">単独の原因リストは見つかりませんでした。リストは元に戻されました。</string>
+    <string name="feature_filters_bisect_unavailable">原因調査には新しいフィルタリングサービスが必要です。</string>
+    <string name="feature_filters_attention_header">要確認</string>
+    <string name="feature_filters_attention_error">前回の更新に失敗しました</string>
+    <string name="feature_filters_attention_pending">まだダウンロードされていません</string>
+    <string name="feature_filters_attention_empty">ダウンロード済みですがルールがありません</string>
+    <string name="feature_filters_attention_not_loaded">保存済みですがエンジンに読み込まれていません</string>
+    <string name="feature_filters_attention_stale">7 日以上更新されていません</string>
+    <plurals name="feature_filters_preset_preview">
+        <item quantity="other">%1$d 件のリスト · %2$s 件の既知ルール</item>
+    </plurals>
+    <plurals name="feature_filters_preset_unknown">
+        <item quantity="other">%1$d 件はまだダウンロードされていません</item>
+    </plurals>
+    <plurals name="feature_filters_doctor_fresh_fail">
+        <item quantity="other">%1$d 件のリストが 7 日以上更新されていません</item>
+    </plurals>
 </resources>

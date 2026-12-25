@@ -147,4 +147,6 @@
     <string name="feature_overview_app_list_withheld_title">A maioria dos apps está sem filtragem</string>
     <string name="feature_overview_app_list_withheld_text">O sistema não permitiu que o ADBlocker lesse a lista de apps instalados. Esses apps serão filtrados assim que o acesso for permitido.</string>
     <string name="feature_overview_lists_updating">Atualizando…</string>
+    <string name="feature_overview_service_resources">%1$s · %2$d MiB RAM · %3$d s CPU</string>
+    <string name="feature_overview_service_starting">Iniciando…</string>
 </resources>

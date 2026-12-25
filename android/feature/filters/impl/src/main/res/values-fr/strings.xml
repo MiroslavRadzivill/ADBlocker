@@ -219,4 +219,64 @@
     </plurals>
     <string name="feature_filters_auto_exclusions_title">Épinglage et certificats EV</string>
     <string name="feature_filters_auto_exclusions_text">Restent chiffrés automatiquement. Réinitialisez les hôtes épinglés depuis la page de chaque appli.</string>
+    <string name="feature_filters_presets_header">Préréglages</string>
+    <string name="feature_filters_presets_supporting">Points de départ facultatifs. Rien ne change avant d\'en appliquer un.</string>
+    <string name="feature_filters_presets_unavailable">Les préréglages nécessitent un service de filtrage plus récent.</string>
+    <string name="feature_filters_preset_light">Léger</string>
+    <string name="feature_filters_preset_light_summary">Peu de listes, consommation mémoire et risque de blocage minimaux</string>
+    <string name="feature_filters_preset_balanced">Équilibré</string>
+    <string name="feature_filters_preset_balanced_summary">Ensemble par défaut : publicités, suivi et listes mobiles</string>
+    <string name="feature_filters_preset_strict">Strict</string>
+    <string name="feature_filters_preset_strict_summary">Équilibré plus nuisances, cookies, réseaux sociaux et suivi d\'URL</string>
+    <string name="feature_filters_preset_apply_title">Appliquer %1$s ?</string>
+    <string name="feature_filters_preset_apply_text">Les listes intégrées du préréglage seront activées et les autres désactivées. Vos abonnements personnels restent intacts. Les listes activées seront téléchargées immédiatement.</string>
+    <string name="feature_filters_preset_apply">Appliquer le préréglage</string>
+    <string name="feature_filters_preset_applied">Préréglage appliqué. Téléchargement des listes.</string>
+    <string name="feature_filters_preset_applying">Application…</string>
+    <string name="feature_filters_doctor_header">Autotest</string>
+    <string name="feature_filters_doctor_supporting">Vérifie le filtrage, les listes et les pauses sur cet appareil. Hors ligne.</string>
+    <string name="feature_filters_doctor_run">Lancer la vérification</string>
+    <string name="feature_filters_doctor_running">Vérification…</string>
+    <string name="feature_filters_doctor_unavailable">L\'autotest nécessite un service de filtrage plus récent.</string>
+    <string name="feature_filters_doctor_daemon_ok">Le filtrage est actif</string>
+    <string name="feature_filters_doctor_daemon_fail">Le filtrage n\'est pas actif — le trafic passe sans filtre</string>
+    <string name="feature_filters_doctor_lists">%1$d listes, %2$d erreurs</string>
+    <string name="feature_filters_doctor_lists_none">Aucune liste activée</string>
+    <string name="feature_filters_doctor_fresh_ok">Les listes sont à jour</string>
+    <string name="feature_filters_doctor_pauses_ok">Aucune pause globale</string>
+    <string name="feature_filters_doctor_pauses_fail">Le filtrage est en pause pour toutes les applications</string>
+    <string name="feature_filters_bisect_header">Quelque chose est cassé</string>
+    <string name="feature_filters_bisect_supporting">Trouve la liste qui bloque une application : la moitié des suspects est désactivée à chaque étape et vous indiquez si cela fonctionne. Vos listes sont restaurées si vous annulez.</string>
+    <string name="feature_filters_bisect_app_hint">Nom du paquet affecté (facultatif)</string>
+    <string name="feature_filters_bisect_start">Lancer la recherche</string>
+    <string name="feature_filters_bisect_step">Étape %1$d : %2$d sur %3$d suspects sont désactivés. Essayez l\'application — fonctionne-t-elle ?</string>
+    <string name="feature_filters_bisect_works">Ça fonctionne</string>
+    <string name="feature_filters_bisect_broken">Toujours cassé</string>
+    <string name="feature_filters_bisect_found">La cause est %1$s. C\'est la seule liste désactivée ; choisissez quoi conserver.</string>
+    <string name="feature_filters_bisect_disable">La laisser désactivée</string>
+    <string name="feature_filters_bisect_exclude">Exclure l\'application à la place</string>
+    <string name="feature_filters_bisect_keep">Tout restaurer</string>
+    <string name="feature_filters_bisect_none">Aucune liste unique n\'est en cause. Vos listes ont été restaurées.</string>
+    <string name="feature_filters_bisect_unavailable">La recherche de panne nécessite un service de filtrage plus récent.</string>
+    <string name="feature_filters_attention_header">À vérifier</string>
+    <string name="feature_filters_attention_error">Échec de la dernière mise à jour</string>
+    <string name="feature_filters_attention_pending">Pas encore téléchargée</string>
+    <string name="feature_filters_attention_empty">Téléchargée, mais aucune règle</string>
+    <string name="feature_filters_attention_not_loaded">Enregistrée, mais non chargée par le moteur</string>
+    <string name="feature_filters_attention_stale">Non mise à jour depuis 7 jours</string>
+    <plurals name="feature_filters_preset_preview">
+        <item quantity="one">%1$d liste · %2$s règles connues</item>
+        <item quantity="many">%1$d listes · %2$s règles connues</item>
+        <item quantity="other">%1$d listes · %2$s règles connues</item>
+    </plurals>
+    <plurals name="feature_filters_preset_unknown">
+        <item quantity="one">%1$d pas encore téléchargée</item>
+        <item quantity="many">%1$d pas encore téléchargées</item>
+        <item quantity="other">%1$d pas encore téléchargées</item>
+    </plurals>
+    <plurals name="feature_filters_doctor_fresh_fail">
+        <item quantity="one">%1$d liste non mise à jour depuis 7 jours</item>
+        <item quantity="many">%1$d listes non mises à jour depuis 7 jours</item>
+        <item quantity="other">%1$d listes non mises à jour depuis 7 jours</item>
+    </plurals>
 </resources>

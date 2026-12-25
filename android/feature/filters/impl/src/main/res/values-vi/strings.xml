@@ -201,4 +201,58 @@
     </plurals>
     <string name="feature_filters_auto_exclusions_title">Ghim chứng chỉ và chứng chỉ EV</string>
     <string name="feature_filters_auto_exclusions_text">Tự động giữ mã hóa. Đặt lại máy chủ đã ghim trong trang chi tiết của từng ứng dụng.</string>
+    <string name="feature_filters_presets_header">Cấu hình sẵn</string>
+    <string name="feature_filters_presets_supporting">Các thiết lập khởi đầu tùy chọn. Không có gì thay đổi cho đến khi bạn áp dụng.</string>
+    <string name="feature_filters_presets_unavailable">Cấu hình sẵn cần dịch vụ lọc mới hơn.</string>
+    <string name="feature_filters_preset_light">Nhẹ</string>
+    <string name="feature_filters_preset_light_summary">Ít danh sách, tốn ít bộ nhớ và rủi ro lỗi thấp nhất</string>
+    <string name="feature_filters_preset_balanced">Cân bằng</string>
+    <string name="feature_filters_preset_balanced_summary">Bộ mặc định: quảng cáo, theo dõi và danh sách di động</string>
+    <string name="feature_filters_preset_strict">Nghiêm ngặt</string>
+    <string name="feature_filters_preset_strict_summary">Cân bằng cộng thêm phiền nhiễu, cookie, mạng xã hội và theo dõi URL</string>
+    <string name="feature_filters_preset_apply_title">Áp dụng %1$s?</string>
+    <string name="feature_filters_preset_apply_text">Các danh sách tích hợp của cấu hình này sẽ bật và các danh sách tích hợp khác sẽ tắt. Đăng ký riêng của bạn vẫn giữ nguyên. Danh sách mới bật sẽ được tải xuống ngay.</string>
+    <string name="feature_filters_preset_apply">Áp dụng cấu hình</string>
+    <string name="feature_filters_preset_applied">Đã áp dụng cấu hình. Đang tải danh sách.</string>
+    <string name="feature_filters_preset_applying">Đang áp dụng…</string>
+    <string name="feature_filters_doctor_header">Tự kiểm tra</string>
+    <string name="feature_filters_doctor_supporting">Kiểm tra bộ lọc, danh sách và tạm dừng trên thiết bị này. Không dùng mạng.</string>
+    <string name="feature_filters_doctor_run">Chạy kiểm tra</string>
+    <string name="feature_filters_doctor_running">Đang kiểm tra…</string>
+    <string name="feature_filters_doctor_unavailable">Tự kiểm tra cần dịch vụ lọc mới hơn.</string>
+    <string name="feature_filters_doctor_daemon_ok">Bộ lọc đang chạy</string>
+    <string name="feature_filters_doctor_daemon_fail">Bộ lọc không chạy — lưu lượng không được lọc</string>
+    <string name="feature_filters_doctor_lists">%1$d danh sách, %2$d lỗi</string>
+    <string name="feature_filters_doctor_lists_none">Không có danh sách nào bật</string>
+    <string name="feature_filters_doctor_fresh_ok">Danh sách đã cập nhật</string>
+    <string name="feature_filters_doctor_pauses_ok">Không có tạm dừng toàn cục</string>
+    <string name="feature_filters_doctor_pauses_fail">Bộ lọc đang tạm dừng cho mọi ứng dụng</string>
+    <string name="feature_filters_bisect_header">Có lỗi xảy ra</string>
+    <string name="feature_filters_bisect_supporting">Tìm danh sách làm hỏng ứng dụng: mỗi lần tắt một nửa danh sách nghi ngờ để bạn kiểm tra xem đã ổn chưa. Nếu hủy, danh sách sẽ được khôi phục.</string>
+    <string name="feature_filters_bisect_app_hint">Tên gói ứng dụng lỗi (tùy chọn)</string>
+    <string name="feature_filters_bisect_start">Bắt đầu tìm</string>
+    <string name="feature_filters_bisect_step">Bước %1$d: đã tắt %2$d/%3$d danh sách nghi ngờ. Hãy thử ứng dụng — đã hoạt động chưa?</string>
+    <string name="feature_filters_bisect_works">Hoạt động rồi</string>
+    <string name="feature_filters_bisect_broken">Vẫn lỗi</string>
+    <string name="feature_filters_bisect_found">Nguyên nhân là %1$s. Hiện chỉ có danh sách này bị tắt; hãy chọn cách xử lý.</string>
+    <string name="feature_filters_bisect_disable">Giữ tắt</string>
+    <string name="feature_filters_bisect_exclude">Loại trừ ứng dụng thay thế</string>
+    <string name="feature_filters_bisect_keep">Khôi phục tất cả</string>
+    <string name="feature_filters_bisect_none">Không phải do một danh sách đơn lẻ. Danh sách của bạn đã được khôi phục.</string>
+    <string name="feature_filters_bisect_unavailable">Tìm lỗi cần dịch vụ lọc mới hơn.</string>
+    <string name="feature_filters_attention_header">Cần chú ý</string>
+    <string name="feature_filters_attention_error">Cập nhật lần cuối thất bại</string>
+    <string name="feature_filters_attention_pending">Chưa tải xuống</string>
+    <string name="feature_filters_attention_empty">Đã tải nhưng không có quy tắc</string>
+    <string name="feature_filters_attention_not_loaded">Đã lưu nhưng chưa nạp vào bộ máy</string>
+    <string name="feature_filters_attention_stale">Chưa cập nhật trong 7 ngày</string>
+    <plurals name="feature_filters_preset_preview">
+        <item quantity="other">%1$d danh sách · %2$s quy tắc đã biết</item>
+    </plurals>
+    <plurals name="feature_filters_preset_unknown">
+        <item quantity="other">%1$d chưa tải xuống</item>
+    </plurals>
+    <plurals name="feature_filters_doctor_fresh_fail">
+        <item quantity="other">%1$d danh sách chưa cập nhật trong 7 ngày</item>
+    </plurals>
 </resources>

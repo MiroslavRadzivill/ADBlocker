@@ -120,4 +120,6 @@
     <string name="feature_overview_app_list_withheld_title">大多數應用程式尚未納入過濾</string>
     <string name="feature_overview_app_list_withheld_text">系統尚未允許 ADBlocker 讀取已安裝的應用程式清單。取得權限後，就會過濾這些應用程式。</string>
     <string name="feature_overview_lists_updating">正在更新…</string>
+    <string name="feature_overview_service_resources">%1$s · %2$d MiB RAM · %3$d 秒 CPU</string>
+    <string name="feature_overview_service_starting">正在啟動…</string>
 </resources>

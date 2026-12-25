@@ -132,4 +132,6 @@
     <string name="feature_overview_app_list_withheld_title">Çoğu uygulama filtrelenmiyor</string>
     <string name="feature_overview_app_list_withheld_text">Sistem, ADBlocker\'ın yüklü uygulamaların listesini okumasına izin vermedi. İzin verildiğinde bu uygulamalar filtrelenir.</string>
     <string name="feature_overview_lists_updating">Güncelleniyor…</string>
+    <string name="feature_overview_service_resources">%1$s · %2$d MiB RAM · %3$d sn CPU</string>
+    <string name="feature_overview_service_starting">Başlatılıyor…</string>
 </resources>

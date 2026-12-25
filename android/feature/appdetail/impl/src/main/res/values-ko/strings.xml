@@ -91,4 +91,6 @@
     <string name="feature_appdetail_coverage_untrusted">앱이 아직 신뢰하지 않음</string>
     <string name="feature_appdetail_coverage_unverified">서버 확인 실패</string>
     <string name="feature_appdetail_coverage_other">기타</string>
+    <string name="feature_appdetail_quic">QUIC 허용</string>
+    <string name="feature_appdetail_quic_text">차단하지 않고 이 앱이 QUIC (UDP 443)을 사용하도록 허용합니다. QUIC 트래픽은 필터링되지 않습니다</string>
 </resources>

@@ -210,4 +210,61 @@
     </plurals>
     <string name="feature_filters_auto_exclusions_title">Sertifika sabitleme ve EV sertifikaları</string>
     <string name="feature_filters_auto_exclusions_text">Otomatik olarak şifreli kalır. Sabitlenen sunucuları ilgili uygulamanın sayfasından sıfırlayın.</string>
+    <string name="feature_filters_presets_header">Hazır ayarlar</string>
+    <string name="feature_filters_presets_supporting">İsteğe bağlı başlangıç profilleri. Uygulayana kadar hiçbir şey değişmez.</string>
+    <string name="feature_filters_presets_unavailable">Hazır ayarlar daha yeni bir filtreleme hizmeti gerektirir.</string>
+    <string name="feature_filters_preset_light">Hafif</string>
+    <string name="feature_filters_preset_light_summary">Az liste, en düşük bellek kullanımı ve bozulma riski</string>
+    <string name="feature_filters_preset_balanced">Dengeli</string>
+    <string name="feature_filters_preset_balanced_summary">Varsayılan set: reklam, izleme ve mobil listeleri</string>
+    <string name="feature_filters_preset_strict">Sıkı</string>
+    <string name="feature_filters_preset_strict_summary">Dengeli artı rahatsız edici öğeler, çerezler, sosyal medya ve URL izleme</string>
+    <string name="feature_filters_preset_apply_title">%1$s uygulansın mı?</string>
+    <string name="feature_filters_preset_apply_text">Hazır ayarın yerleşik listeleri açılır ve diğer yerleşik listeler kapatılır. Kendi abonelikleriniz korunur. Yeni açılan listeler hemen indirilir.</string>
+    <string name="feature_filters_preset_apply">Hazır ayarı uygula</string>
+    <string name="feature_filters_preset_applied">Hazır ayar uygulandı. Listeler indiriliyor.</string>
+    <string name="feature_filters_preset_applying">Uygulanıyor…</string>
+    <string name="feature_filters_doctor_header">Kendi kendine test</string>
+    <string name="feature_filters_doctor_supporting">Bu cihazdaki filtreleme, liste ve duraklatma durumunu kontrol eder. Ağ kullanmaz.</string>
+    <string name="feature_filters_doctor_run">Kontrolü çalıştır</string>
+    <string name="feature_filters_doctor_running">Kontrol ediliyor…</string>
+    <string name="feature_filters_doctor_unavailable">Kendi kendine test daha yeni bir filtreleme hizmeti gerektirir.</string>
+    <string name="feature_filters_doctor_daemon_ok">Filtreleme çalışıyor</string>
+    <string name="feature_filters_doctor_daemon_fail">Filtreleme çalışmıyor — trafik filtrelenmeden geçiyor</string>
+    <string name="feature_filters_doctor_lists">%1$d liste, %2$d hata</string>
+    <string name="feature_filters_doctor_lists_none">Açık liste yok</string>
+    <string name="feature_filters_doctor_fresh_ok">Listeler güncel</string>
+    <string name="feature_filters_doctor_pauses_ok">Genel duraklatma yok</string>
+    <string name="feature_filters_doctor_pauses_fail">Filtreleme tüm uygulamalar için duraklatıldı</string>
+    <string name="feature_filters_bisect_header">Bir şey bozuldu</string>
+    <string name="feature_filters_bisect_supporting">Bir uygulamayı bozan listeyi bulur: şüpheli listelerin yarısı kapatılır ve çalışıp çalışmadığını siz söylersiniz. İptal ederseniz listeleriniz geri yüklenir.</string>
+    <string name="feature_filters_bisect_app_hint">Sorunlu uygulama paketi (isteğe bağlı)</string>
+    <string name="feature_filters_bisect_start">Aramayı başlat</string>
+    <string name="feature_filters_bisect_step">Adım %1$d: %3$d şüpheli listeden %2$d tanesi kapalı. Uygulamayı deneyin — şimdi çalışıyor mu?</string>
+    <string name="feature_filters_bisect_works">Çalışıyor</string>
+    <string name="feature_filters_bisect_broken">Hâlâ bozuk</string>
+    <string name="feature_filters_bisect_found">Sorunlu liste %1$s. Şu anda yalnızca bu liste kapalı; ne yapılacağını seçin.</string>
+    <string name="feature_filters_bisect_disable">Kapalı tut</string>
+    <string name="feature_filters_bisect_exclude">Bunun yerine uygulamayı hariç tut</string>
+    <string name="feature_filters_bisect_keep">Her şeyi geri yükle</string>
+    <string name="feature_filters_bisect_none">Tek bir liste sorumlu değil. Listeleriniz geri yüklendi.</string>
+    <string name="feature_filters_bisect_unavailable">Sorun arama daha yeni bir filtreleme hizmeti gerektirir.</string>
+    <string name="feature_filters_attention_header">Dikkat gerekiyor</string>
+    <string name="feature_filters_attention_error">Son güncelleme başarısız oldu</string>
+    <string name="feature_filters_attention_pending">Henüz indirilmedi</string>
+    <string name="feature_filters_attention_empty">İndirildi, ancak kural yok</string>
+    <string name="feature_filters_attention_not_loaded">Kaydedildi, ancak motor tarafından yüklenmedi</string>
+    <string name="feature_filters_attention_stale">7 gündür güncellenmedi</string>
+    <plurals name="feature_filters_preset_preview">
+        <item quantity="one">%1$d liste · %2$s bilinen kural</item>
+        <item quantity="other">%1$d liste · %2$s bilinen kural</item>
+    </plurals>
+    <plurals name="feature_filters_preset_unknown">
+        <item quantity="one">%1$d henüz indirilmedi</item>
+        <item quantity="other">%1$d henüz indirilmedi</item>
+    </plurals>
+    <plurals name="feature_filters_doctor_fresh_fail">
+        <item quantity="one">%1$d liste 7 gündür güncellenmedi</item>
+        <item quantity="other">%1$d liste 7 gündür güncellenmedi</item>
+    </plurals>
 </resources>
