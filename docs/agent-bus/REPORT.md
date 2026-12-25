@@ -70,3 +70,6 @@
 - `NetworkConflictDetectorTest.kt`: unit-тесты классификации.
 - Строки добавлены во все 13 локалей `feature/overview/impl`.
 - На телефоне: проверить отображение строки при включённом Private DNS.
+
+## Обновление: удаление Causal Bus
+- Удалён `Read-Only Causal Bus v1` (`CausalBusProvider.kt`, `READ_CAUSAL_BUS` из манифеста и `release-badging.txt`). Детектор конфликтов сети и все фичи задач 001/002 сохранены.
