@@ -173,6 +173,7 @@ pub(super) struct RequestMetadata<'a, 't> {
     pub(super) method: &'a str,
     pub(super) permits_actions: bool,
     pub(super) permits_body_rewrite: bool,
+    pub(super) origin: Option<HeaderValue>,
     sec_fetch_cross_site: bool,
 }
 
@@ -183,6 +184,11 @@ impl<'a, 't> RequestMetadata<'a, 't> {
         told: Option<(&'t HeaderValue, &'a RequestUrl)>,
     ) -> Self {
         let page = page_of(req, told.map(|(_, page)| page));
+        let origin = req
+            .headers()
+            .get(ORIGIN)
+            .filter(|v| !matches!(v.as_bytes(), b"" | b"*" | b"null"))
+            .cloned();
         Self {
             page,
             told: told.and_then(|(value, _)| value.to_str().ok()),
@@ -190,6 +196,7 @@ impl<'a, 't> RequestMetadata<'a, 't> {
             method: method.as_str(),
             permits_actions: permits_actions(req),
             permits_body_rewrite: permits_body_rewrite(req),
+            origin,
             sec_fetch_cross_site: header(req, "sec-fetch-site") == Some(b"cross-site"),
         }
     }

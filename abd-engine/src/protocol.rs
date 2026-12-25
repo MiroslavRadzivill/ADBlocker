@@ -197,6 +197,8 @@ pub struct App {
     pub cosmetic_enabled: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub quic_allowed: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub mimic_enabled: Option<bool>,
 }
 
 /// Kernel eligibility reported by the root app resolver.
@@ -356,6 +358,7 @@ pub fn app_levels(
                 https_enabled: (!policy.https).then_some(false),
                 cosmetic_enabled: (!policy.cosmetic).then_some(false),
                 quic_allowed: policy.quic_allow.then_some(true),
+                mimic_enabled: policy.mimic.then_some(true),
             })
         })
         .collect();

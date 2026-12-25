@@ -68,6 +68,8 @@
     <string name="feature_appdetail_cosmetic_text">Применять косметические правила и скриптлеты на расшифрованных страницах</string>
     <string name="feature_appdetail_quic">Разрешить QUIC</string>
     <string name="feature_appdetail_quic_text">Разрешить приложению QUIC (UDP 443) вместо отказа; трафик QUIC не фильтруется</string>
+    <string name="feature_appdetail_mimic">Мимикрия ответов</string>
+    <string name="feature_appdetail_mimic_text">Отвечать безопасными заглушками (204, {}, /* */, 1×1) вместо 403 для заблокированных запросов</string>
     <string name="feature_appdetail_level_app_https_off">Фильтрация HTTPS для этого приложения отключена. Блокируются только домены целиком.</string>
     <string name="feature_appdetail_coverage_title">Детали фильтрации · 7 дней</string>
     <string name="feature_appdetail_coverage_open">Развернуто</string>

@@ -17,8 +17,9 @@ use std::sync::Arc;
 use bytes::Bytes;
 use http_body_util::{BodyExt, Full};
 use hyper::header::{
-    ACCESS_CONTROL_ALLOW_ORIGIN, CACHE_CONTROL, CONTENT_LENGTH, CONTENT_SECURITY_POLICY,
-    CONTENT_TYPE, ETAG, EXPIRES, HeaderValue, LAST_MODIFIED, LOCATION,
+    ACCESS_CONTROL_ALLOW_CREDENTIALS, ACCESS_CONTROL_ALLOW_ORIGIN, CACHE_CONTROL, CONTENT_LENGTH,
+    CONTENT_SECURITY_POLICY, CONTENT_TYPE, ETAG, EXPIRES, HeaderValue, LAST_MODIFIED, LOCATION,
+    VARY, X_CONTENT_TYPE_OPTIONS,
 };
 use hyper::{Request, Response, StatusCode};
 
@@ -31,7 +32,7 @@ impl MatchedRequest<'_> {
     pub(super) fn blocked(&self, decision: RequestDecision<'_>) -> Response<Body> {
         self.record(&decision);
         if decision.redirect.is_none() && self.shared.ctx.app_mimic_enabled(&self.shared.package) {
-            return mimic_response(decision.kind, &self.url);
+            return mimic_response(decision.kind, &self.url, self.metadata.origin.as_ref());
         }
         blocked(decision.redirect)
     }
@@ -221,7 +222,18 @@ fn url_path_ext(url: &str) -> &str {
     last_seg.rsplit_once('.').map_or("", |(_, ext)| ext)
 }
 
-fn mimic_response(kind: RequestKind, url: &str) -> Response<Body> {
+fn apply_mimic_cors(headers: &mut hyper::HeaderMap, origin: Option<&HeaderValue>) {
+    if let Some(origin) = origin {
+        headers.insert(ACCESS_CONTROL_ALLOW_ORIGIN, origin.clone());
+        headers.insert(
+            ACCESS_CONTROL_ALLOW_CREDENTIALS,
+            HeaderValue::from_static("true"),
+        );
+        headers.insert(VARY, HeaderValue::from_static("Origin"));
+    }
+}
+
+fn mimic_response(kind: RequestKind, url: &str, origin: Option<&HeaderValue>) -> Response<Body> {
     let ext = url_path_ext(url);
     let kind_str = match kind {
         RequestKind::Known(s) => s,
@@ -245,24 +257,24 @@ fn mimic_response(kind: RequestKind, url: &str) -> Response<Body> {
     } else {
         let mut resp = empty(StatusCode::NO_CONTENT);
         resp.headers_mut()
-            .insert(ACCESS_CONTROL_ALLOW_ORIGIN, HeaderValue::from_static("*"));
-        resp.headers_mut()
             .insert(CACHE_CONTROL, HeaderValue::from_static("no-store"));
         return resp;
     };
 
-    Response::builder()
+    let mut resp = Response::builder()
         .status(StatusCode::OK)
         .header(CONTENT_TYPE, content_type)
         .header(CONTENT_LENGTH, body.len())
-        .header(ACCESS_CONTROL_ALLOW_ORIGIN, "*")
+        .header(X_CONTENT_TYPE_OPTIONS, "nosniff")
         .header(CACHE_CONTROL, "no-store")
         .body(
             Full::new(Bytes::from_static(body))
                 .map_err(|e| match e {})
                 .boxed(),
         )
-        .expect("fixed mimic response headers")
+        .expect("fixed mimic response headers");
+    apply_mimic_cors(resp.headers_mut(), origin);
+    resp
 }
 
 #[cfg(test)]
@@ -271,36 +283,64 @@ mod tests {
 
     #[test]
     fn mimic_returns_type_aware_benign_stubs() {
-        let js = mimic_response(RequestKind::Known("script"), "https://a.example/t.js");
+        let js = mimic_response(RequestKind::Known("script"), "https://a.example/t.js", None);
         assert_eq!(js.status(), StatusCode::OK);
         assert_eq!(
             js.headers().get(CONTENT_TYPE).unwrap(),
             "application/javascript; charset=utf-8"
         );
+        assert_eq!(js.headers().get(X_CONTENT_TYPE_OPTIONS).unwrap(), "nosniff");
+        assert_eq!(js.headers().get(CACHE_CONTROL).unwrap(), "no-store");
+        assert!(js.headers().get(ACCESS_CONTROL_ALLOW_ORIGIN).is_none());
 
-        let css = mimic_response(RequestKind::Assumed, "https://a.example/ad.css?v=1");
+        let css = mimic_response(RequestKind::Assumed, "https://a.example/ad.css?v=1", None);
         assert_eq!(css.status(), StatusCode::OK);
         assert_eq!(
             css.headers().get(CONTENT_TYPE).unwrap(),
             "text/css; charset=utf-8"
         );
-
-        let json = mimic_response(RequestKind::Known("xmlhttprequest"), "https://a.example/e");
-        assert_eq!(json.status(), StatusCode::OK);
         assert_eq!(
-            json.headers().get(CONTENT_TYPE).unwrap(),
-            "application/json; charset=utf-8"
+            css.headers().get(X_CONTENT_TYPE_OPTIONS).unwrap(),
+            "nosniff"
         );
 
-        let png = mimic_response(RequestKind::Known("image"), "https://a.example/px");
+        let origin = HeaderValue::from_static("https://app.example");
+        let json = mimic_response(
+            RequestKind::Known("xmlhttprequest"),
+            "https://a.example/e",
+            Some(&origin),
+        );
+        assert_eq!(json.status(), StatusCode::OK);
+        let h = json.headers();
+        assert_eq!(
+            h.get(CONTENT_TYPE).unwrap(),
+            "application/json; charset=utf-8"
+        );
+        assert_eq!(h.get(X_CONTENT_TYPE_OPTIONS).unwrap(), "nosniff");
+        assert_eq!(h.get(CACHE_CONTROL).unwrap(), "no-store");
+        assert_eq!(h.get(ACCESS_CONTROL_ALLOW_ORIGIN).unwrap(), &origin);
+        assert_eq!(h.get(ACCESS_CONTROL_ALLOW_CREDENTIALS).unwrap(), "true");
+        assert_eq!(h.get(VARY).unwrap(), "Origin");
+
+        let png = mimic_response(RequestKind::Known("image"), "https://a.example/px", None);
         assert_eq!(png.headers().get(CONTENT_TYPE).unwrap(), "image/png");
         assert_eq!(png.headers().get(CONTENT_LENGTH).unwrap(), "68");
 
-        let gif = mimic_response(RequestKind::Known("image"), "https://a.example/px.gif");
+        let gif = mimic_response(
+            RequestKind::Known("image"),
+            "https://a.example/px.gif",
+            None,
+        );
         assert_eq!(gif.headers().get(CONTENT_TYPE).unwrap(), "image/gif");
         assert_eq!(gif.headers().get(CONTENT_LENGTH).unwrap(), "43");
 
-        let other = mimic_response(RequestKind::Known("other"), "https://a.example/ping");
+        let other = mimic_response(
+            RequestKind::Known("other"),
+            "https://a.example/ping",
+            Some(&origin),
+        );
         assert_eq!(other.status(), StatusCode::NO_CONTENT);
+        assert_eq!(other.headers().get(CACHE_CONTROL).unwrap(), "no-store");
+        assert!(other.headers().get(ACCESS_CONTROL_ALLOW_ORIGIN).is_none());
     }
 }

@@ -81,6 +81,9 @@ interface AppsRepository {
     /** Lets one app's QUIC through unfiltered, or refuses it again. */
     suspend fun setAppQuic(packageName: String, allowed: Boolean) {}
 
+    /** Turns type-aware mimic stubs for blocked requests on or off for one app. */
+    suspend fun setAppMimic(packageName: String, enabled: Boolean) {}
+
     /** The hosts the apps would not accept our certificate for; only [packageName]'s if given. */
     suspend fun pinned(packageName: String? = null): List<PinnedHost>
 
@@ -324,6 +327,8 @@ internal class DefaultAppsRepository @Inject constructor(
     override suspend fun setAppCosmetic(packageName: String, enabled: Boolean) = changes.changing { abd.setAppCosmetic(packageName, enabled) }
 
     override suspend fun setAppQuic(packageName: String, allowed: Boolean) = changes.changing { abd.setAppQuic(packageName, allowed) }
+
+    override suspend fun setAppMimic(packageName: String, enabled: Boolean) = changes.changing { abd.setAppMimic(packageName, enabled) }
 
     override suspend fun pinned(packageName: String?): List<PinnedHost> = abd.pinned(packageName)
 

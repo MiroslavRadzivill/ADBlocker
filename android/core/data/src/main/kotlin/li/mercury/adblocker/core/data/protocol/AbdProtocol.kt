@@ -181,6 +181,7 @@ private class AppDto(
     @SerialName("https_enabled") val httpsEnabled: Boolean? = null,
     @SerialName("cosmetic_enabled") val cosmeticEnabled: Boolean? = null,
     @SerialName("quic_allowed") val quicAllowed: Boolean? = null,
+    @SerialName("mimic_enabled") val mimicEnabled: Boolean? = null,
 )
 
 @Serializable
@@ -209,6 +210,7 @@ fun parseApps(text: String): List<FilteredApp> = reading("apps") {
             httpsEnabled = it.httpsEnabled ?: true,
             cosmeticEnabled = it.cosmeticEnabled ?: true,
             quicAllowed = it.quicAllowed ?: false,
+            mimicEnabled = it.mimicEnabled ?: false,
             levelReason = when {
                 level == null || level == FilterLevel.Full -> null
                 https.reason == "url_filtering_off" -> LevelReason.UrlFilteringOff

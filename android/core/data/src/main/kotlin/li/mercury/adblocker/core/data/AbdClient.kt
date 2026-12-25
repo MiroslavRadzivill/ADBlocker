@@ -221,6 +221,8 @@ interface AbdClient {
 
     suspend fun setAppQuic(packageName: String, allow: Boolean) {}
 
+    suspend fun setAppMimic(packageName: String, on: Boolean) {}
+
     suspend fun allow(host: String)
 
     suspend fun disallow(host: String)
@@ -481,6 +483,8 @@ internal class DefaultAbdClient @Inject constructor(
     override suspend fun setAppCosmetic(packageName: String, on: Boolean) = write("app", "cosmetic", packageName, if (on) "on" else "off", label = "app cosmetic")
 
     override suspend fun setAppQuic(packageName: String, allow: Boolean) = write("app", "quic", packageName, if (allow) "allow" else "refuse", label = "app quic")
+
+    override suspend fun setAppMimic(packageName: String, on: Boolean) = write("app", "mimic", packageName, if (on) "on" else "off", label = "app mimic")
 
     override suspend fun allow(host: String) = write("allow", "add", host, label = "allow add")
 

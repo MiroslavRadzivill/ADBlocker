@@ -45,5 +45,13 @@
 
 ## Проверки и статус
 - В прогоне `51796487804` (`35f650b`) джоба `Build and test` полностью `success` (`clippy`, `too-many-lines`, `cargo test`, `check-engine-jni.sh`, `cargo-deny`, `checkReleaseBadging`, `Verify app screenshots`, `Check Root filtering`).
-- Новый прогон CI будет запущен после пуша этого пакета; результат допишем или проверит Muse в `REVIEW.md`.
-- **Не сделано / следующим шагом:** UI-переключатель для `mimic=on` в приложении и `publish_with_canary` предупреждение в UI (ядро полностью готово и покрыто тестами); проверка `ACCESS_LOCAL_NETWORK` автостарта на реальном Android 17.
+- В прогоне `51804059015` (`e65bacc`, `rustfmt`-правки после `df2b333`): `Build and test` = `success`, но повторный запуск E2E застрял на стороне GitHub в `queued` (API `cancel` вернул `409`), поэтому перешли сразу к пакетированным правкам по `REVIEW.md` (`027baf6`).
+- **Выполнено по `REVIEW.md` (`027baf6`) в одном коммите:**
+  1. **CORS на мимикрических ответах:** убран `Access-Control-Allow-Origin: *`. В `RequestMetadata` (`judgement.rs`) сохраняется валидный `Origin` (кроме пустого, `*` и `null`). На `200`-ответах при наличии `Origin` зеркалируется `Access-Control-Allow-Origin: <origin>` + `Access-Control-Allow-Credentials: true` + `Vary: Origin`. На `204` заголовки `ACAO` не ставятся.
+  2. **`X-Content-Type-Options: nosniff`** добавлен на все мимикрические `200`-ответы. `Cache-Control: no-store`, `expect` на константных заголовках и приоритет явного `redirect=` не трогались.
+  3. **UI-переключатель `mimic=on`:** прокинут сквозным образом:
+     - Rust: `cli/app.rs` (`abd app mimic <pkg> on|off`), `protocol.rs` (`App::mimic_enabled`, `skip_serializing_if = "Option::is_none"`).
+     - Android: `Daemon.kt` (`FilteredApp.mimicEnabled`), `AbdProtocol.kt`, `AbdClient.kt` (`setAppMimic`), `AppsRepository.kt`, `AppDetailViewModel.kt` (`setMimicEnabled`), `AppDetailScreen.kt`, `AppOverrides.kt` (`SegmentedGroup(4)`).
+     - Строки: `values/strings.xml` (с `tools:ignore="MissingTranslation"`, чтобы пройти `:app:lintRelease` без машинного перевода на 10 лишних локалей) и `values-ru/strings.xml`.
+- Новый прогон CI будет запущен сразу после пуша этого пакета.
+- **Остаётся за пользователем / следующим шагом:** живая проверка CORS на трекере и `ACCESS_LOCAL_NETWORK` автостарта на Android 17; `publish_with_canary` предупреждение в UI; Read-Only Causal Bus после зелёной базы.

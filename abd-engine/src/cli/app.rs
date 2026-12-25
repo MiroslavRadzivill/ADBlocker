@@ -104,6 +104,15 @@ pub(super) fn run(
             )?;
             changed(host)
         }
+        ["app", "mimic", name, state @ ("on" | "off")] => {
+            crate::app_policy::AppPolicies::set(
+                &paths.app_policy(),
+                name,
+                crate::app_policy::Key::Mimic,
+                *state == "on",
+            )?;
+            changed(host)
+        }
         _ => unknown(args),
     }
 }

@@ -38,35 +38,45 @@ internal fun AppOverrides(
     onHttpsChange: (Boolean) -> Unit,
     onCosmeticChange: (Boolean) -> Unit,
     onQuicChange: (Boolean) -> Unit,
+    onMimicChange: (Boolean) -> Unit,
 ) {
     SectionHeader(stringResource(R.string.feature_appdetail_filtering_options))
-    SegmentedGroup(3) { index ->
-        if (index == 0) {
-            OverrideRow(
+    SegmentedGroup(4) { index ->
+        when (index) {
+            0 -> OverrideRow(
                 index = 0,
-                count = 3,
+                count = 4,
                 title = R.string.feature_appdetail_https_filtering,
                 summary = R.string.feature_appdetail_https_filtering_text,
                 checked = filter.httpsEnabled,
                 onChange = onHttpsChange,
             )
-        } else if (index == 1) {
-            OverrideRow(
+
+            1 -> OverrideRow(
                 index = 1,
-                count = 3,
+                count = 4,
                 title = R.string.feature_appdetail_cosmetic,
                 summary = R.string.feature_appdetail_cosmetic_text,
                 checked = filter.cosmeticEnabled,
                 onChange = onCosmeticChange,
             )
-        } else {
-            OverrideRow(
+
+            2 -> OverrideRow(
                 index = 2,
-                count = 3,
+                count = 4,
                 title = R.string.feature_appdetail_quic,
                 summary = R.string.feature_appdetail_quic_text,
                 checked = filter.quicAllowed,
                 onChange = onQuicChange,
+            )
+
+            else -> OverrideRow(
+                index = 3,
+                count = 4,
+                title = R.string.feature_appdetail_mimic,
+                summary = R.string.feature_appdetail_mimic_text,
+                checked = filter.mimicEnabled,
+                onChange = onMimicChange,
             )
         }
     }

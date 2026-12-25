@@ -120,6 +120,8 @@ data class FilteredApp(
     val cosmeticEnabled: Boolean = true,
     /** Whether the user let this app's QUIC through unfiltered (off by default). */
     val quicAllowed: Boolean = false,
+    /** Whether blocked requests return benign type-aware stubs for this app (off by default). */
+    val mimicEnabled: Boolean = false,
 ) {
     val appKey: String get() = AppIdentity(packageName, profileSerial).key
 }
