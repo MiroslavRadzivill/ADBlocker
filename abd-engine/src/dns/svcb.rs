@@ -114,10 +114,18 @@ fn rewrite_svcb_rdata(rdata: &[u8]) -> Option<Vec<u8>> {
         return None;
     }
 
-    // Pass 1: collect mandatory keys and check if any rewrite applies.
+    let mandatory = collect_mandatory_keys(params)?;
+    let new_params = filter_svcb_params(params, &mandatory)?;
+
+    let mut new_rdata = Vec::with_capacity(params_start + new_params.len());
+    new_rdata.extend_from_slice(&rdata[..params_start]);
+    new_rdata.extend_from_slice(&new_params);
+    Some(new_rdata)
+}
+
+fn collect_mandatory_keys(params: &[u8]) -> Option<Vec<u16>> {
     let mut mandatory = Vec::new();
     let mut p = 0usize;
-    let mut any_change = false;
     while p < params.len() {
         let head_end = p.checked_add(4)?;
         if head_end > params.len() {
@@ -129,21 +137,24 @@ fn rewrite_svcb_rdata(rdata: &[u8]) -> Option<Vec<u8>> {
         if v_end > params.len() {
             return None;
         }
-        let val = &params[head_end..v_end];
         if key == PARAM_MANDATORY {
-            if vlen % 2 != 0 {
+            let (pairs, rem) = params[head_end..v_end].as_chunks::<2>();
+            if !rem.is_empty() {
                 return None;
             }
-            for chunk in val.chunks_exact(2) {
-                mandatory.push(u16::from_be_bytes([chunk[0], chunk[1]]));
+            for chunk in pairs {
+                mandatory.push(u16::from_be_bytes(*chunk));
             }
         }
         p = v_end;
     }
+    Some(mandatory)
+}
 
-    // Pass 2: build rewritten RDATA only if something actually changes.
+fn filter_svcb_params(params: &[u8], mandatory: &[u16]) -> Option<Vec<u8>> {
     let mut new_params = Vec::with_capacity(params.len());
-    p = 0;
+    let mut p = 0usize;
+    let mut any_change = false;
     while p < params.len() {
         let key = u16::from_be_bytes([params[p], params[p + 1]]);
         let vlen = usize::from(u16::from_be_bytes([params[p + 2], params[p + 3]]));
@@ -154,41 +165,27 @@ fn rewrite_svcb_rdata(rdata: &[u8]) -> Option<Vec<u8>> {
             PARAM_IPV4HINT | PARAM_IPV6HINT if !mandatory.contains(&key) => {
                 any_change = true;
             }
-            PARAM_ALPN => {
-                if let Some(filtered) = filter_h3_alpn(val) {
-                    if filtered.is_empty() && mandatory.contains(&PARAM_ALPN) {
-                        // Keep original parameter if dropping it violates mandatory.
-                        new_params.extend_from_slice(&params[p..v_end]);
-                    } else if filtered.is_empty() {
-                        any_change = true;
-                    } else {
-                        let Ok(flen) = u16::try_from(filtered.len()) else {
-                            return None;
-                        };
-                        new_params.extend_from_slice(&key.to_be_bytes());
-                        new_params.extend_from_slice(&flen.to_be_bytes());
-                        new_params.extend_from_slice(&filtered);
-                        any_change = true;
-                    }
-                } else {
+            PARAM_ALPN => match filter_h3_alpn(val) {
+                Some(filtered) if filtered.is_empty() && mandatory.contains(&PARAM_ALPN) => {
                     new_params.extend_from_slice(&params[p..v_end]);
                 }
-            }
-            _ => {
-                new_params.extend_from_slice(&params[p..v_end]);
-            }
+                Some(filtered) if filtered.is_empty() => {
+                    any_change = true;
+                }
+                Some(filtered) => {
+                    let flen = u16::try_from(filtered.len()).ok()?;
+                    new_params.extend_from_slice(&key.to_be_bytes());
+                    new_params.extend_from_slice(&flen.to_be_bytes());
+                    new_params.extend_from_slice(&filtered);
+                    any_change = true;
+                }
+                None => new_params.extend_from_slice(&params[p..v_end]),
+            },
+            _ => new_params.extend_from_slice(&params[p..v_end]),
         }
         p = v_end;
     }
-
-    if !any_change {
-        return None;
-    }
-
-    let mut new_rdata = Vec::with_capacity(params_start + new_params.len());
-    new_rdata.extend_from_slice(&rdata[..params_start]);
-    new_rdata.extend_from_slice(&new_params);
-    Some(new_rdata)
+    any_change.then_some(new_params)
 }
 
 fn skip_uncompressed_name(data: &[u8], mut pos: usize) -> Option<usize> {
