@@ -604,6 +604,7 @@ if [[ $(adb shell getprop ro.kernel.qemu | tr -d '\r') == 1 ]]; then
     fi
     scope_fixture=$scope_package
     build_check_apk scripts/check/app scope --rename-manifest-package "$scope_package"
+    chosen_count=$(adb shell "$ABD status --json" | python3 -c 'import json, sys; print(json.load(sys.stdin)["filtering_apps"])')
     adb shell "$ABD url-filtering off && $ABD scope all"
     adb install --user 0 "$work/scope.apk" >/dev/null
     scope_uid=$(adb shell pm list packages --user 0 -U "$scope_package" | tr -d '\r' | sed -n "s/^package:$scope_package uid://p")
@@ -640,6 +641,11 @@ if [[ $(adb shell getprop ro.kernel.qemu | tr -d '\r') == 1 ]]; then
     expect "including an excluded app restores filtering" "error *" "$(fetch https://example.org/ 0 false "$scope_package")"
     adb shell "$ABD scope chosen && $ABD url-filtering on"
     await_selected_uid "$scope_uid" 1
+    for ((attempt = 0; attempt < 30; attempt++)); do
+        actual_count=$(adb shell "$ABD status --json" | python3 -c 'import json, sys; print(json.load(sys.stdin)["filtering_apps"])')
+        [[ $actual_count == "$chosen_count" ]] && break
+        sleep 1
+    done
     adb uninstall "$scope_package" >/dev/null
     scope_fixture=
     source scripts/check/shared-uid.sh

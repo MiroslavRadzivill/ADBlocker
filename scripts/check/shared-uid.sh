@@ -125,12 +125,13 @@ else:
     }
 
     await_count() {
-        local expected=$1 attempt
+        local expected=$1 attempt actual=""
         for ((attempt = 0; attempt < 30; attempt++)); do
-            [[ $(filtering_count) == "$expected" ]] && return 0
+            actual=$(filtering_count)
+            [[ $actual == "$expected" ]] && return 0
             sleep 1
         done
-        die "the active app count did not reach $expected"
+        die "the active app count did not reach $expected (last: $actual)"
     }
 
     blocked_count() {
