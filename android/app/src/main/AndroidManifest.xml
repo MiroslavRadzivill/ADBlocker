@@ -30,6 +30,12 @@
          connections made by VPN and local daemon communication. -->
     <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
 
+    <!-- Read-Only Causal Bus v1: signature-protected cross-app diagnostic clues. -->
+    <permission
+        android:name="com.neuromaniac.permission.READ_CAUSAL_BUS"
+        android:protectionLevel="signature" />
+    <uses-permission android:name="com.neuromaniac.permission.READ_CAUSAL_BUS" />
+
     <application
         android:name=".ADBlockerApplication"
         android:allowBackup="false"
@@ -126,6 +132,13 @@
                 android:value="androidx.startup"
                 tools:node="remove" />
         </provider>
+
+        <!-- Read-Only Causal Bus v1: signature-protected diagnostic provider. -->
+        <provider
+            android:name=".causal.CausalBusProvider"
+            android:authorities="li.mercury.adblocker.causal"
+            android:exported="true"
+            android:permission="com.neuromaniac.permission.READ_CAUSAL_BUS" />
     </application>
 
 </manifest>

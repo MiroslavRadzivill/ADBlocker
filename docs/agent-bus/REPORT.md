@@ -53,5 +53,11 @@
      - Rust: `cli/app.rs` (`abd app mimic <pkg> on|off`), `protocol.rs` (`App::mimic_enabled`, `skip_serializing_if = "Option::is_none"`).
      - Android: `Daemon.kt` (`FilteredApp.mimicEnabled`), `AbdProtocol.kt`, `AbdClient.kt` (`setAppMimic`), `AppsRepository.kt`, `AppDetailViewModel.kt` (`setMimicEnabled`), `AppDetailScreen.kt`, `AppOverrides.kt` (`SegmentedGroup(4)`).
      - Строки: `feature_appdetail_mimic` / `feature_appdetail_mimic_text` добавлены во все 13 локалей `feature/appdetail/impl` (`TranslationCheckerTest` требует 100% покрытие без обхода через `tools:ignore="MissingTranslation"`).
-- Новый прогон CI будет запущен сразу после пуша этого пакета.
-- **Остаётся за пользователем / следующим шагом:** живая проверка CORS на трекере и `ACCESS_LOCAL_NETWORK` автостарта на Android 17; `publish_with_canary` предупреждение в UI; Read-Only Causal Bus после зелёной базы.
+- **CI `51813133598` (`65ac1b8`) = `completed / success`** (обе джобы: `Build and test` и `Root and VPN on Android 15`).
+- **Read-Only Causal Bus v1 (все 4 приложения):**
+  - Контракт: `PhantomID/docs/agent-bus/CAUSAL_BUS_V1.md` (`com.neuromaniac.permission.READ_CAUSAL_BUS`, `protectionLevel="signature"`, только `ContentProvider.call("causal.v1.query", pkg, null)`, без демона, опроса и `sharedUserId`).
+  - `PhantomID` (`ff2bed0`): хаб + `CausalBusContract` + `CausalCorrelator` (unit-тесты) + `CausalBusProvider` + on-tap `CausalBusCard` на `AppSpoofScreen`.
+  - `PhantomRoot` (`4143cc5`): `df.root.causal` (`BootGuard` pause / epoch mismatch / fail count / last `RunLogStore` completion `rc=`).
+  - `FastInstaller` (`1dc620c`): `com.custom.fastinstaller.causal` (`install_history_json` + недавнее обновление + источник установки + статус спуфа источника).
+  - `ADBlocker` *(текущий коммит)*: `li.mercury.adblocker.causal` (статус фильтрации, пауза, `mimic`/`quic`/`https`, число pinned-сертификатов без утечки доменов/URL).
+- **Остаётся за пользователем:** живая проверка CORS на трекере, автостарта с `ACCESS_LOCAL_NETWORK` на Android 17 и Read-Only Causal Bus на телефоне.
