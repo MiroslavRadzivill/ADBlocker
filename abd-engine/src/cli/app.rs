@@ -17,6 +17,7 @@ use std::io::{Read, Write};
 use anyhow::{Result, bail};
 
 use super::{Ctx, Host, changed, print_json, unknown};
+use crate::app_policy::{AppPolicies, Key};
 use crate::apps::{self, Change, Configure};
 use crate::pause::Pauses;
 use crate::{clock, files, protocol, settings};
@@ -78,43 +79,24 @@ pub(super) fn run(
             deselected(ctx, name)
         }
         ["app", "https", name, state @ ("on" | "off")] => {
-            crate::app_policy::AppPolicies::set(
-                &paths.app_policy(),
-                name,
-                crate::app_policy::Key::Https,
-                *state == "on",
-            )?;
-            changed(host)
+            set_policy(ctx, name, Key::Https, *state == "on")
         }
         ["app", "quic", name, state @ ("allow" | "refuse")] => {
-            crate::app_policy::AppPolicies::set(
-                &paths.app_policy(),
-                name,
-                crate::app_policy::Key::Quic,
-                *state == "allow",
-            )?;
-            changed(host)
+            set_policy(ctx, name, Key::Quic, *state == "allow")
         }
         ["app", "cosmetic", name, state @ ("on" | "off")] => {
-            crate::app_policy::AppPolicies::set(
-                &paths.app_policy(),
-                name,
-                crate::app_policy::Key::Cosmetic,
-                *state == "on",
-            )?;
-            changed(host)
+            set_policy(ctx, name, Key::Cosmetic, *state == "on")
         }
         ["app", "mimic", name, state @ ("on" | "off")] => {
-            crate::app_policy::AppPolicies::set(
-                &paths.app_policy(),
-                name,
-                crate::app_policy::Key::Mimic,
-                *state == "on",
-            )?;
-            changed(host)
+            set_policy(ctx, name, Key::Mimic, *state == "on")
         }
         _ => unknown(args),
     }
+}
+
+fn set_policy(ctx: &Ctx<'_>, name: &str, key: Key, enabled: bool) -> Result<()> {
+    AppPolicies::set(&ctx.paths.app_policy(), name, key, enabled)?;
+    changed(ctx.host)
 }
 
 /// Ends the pause of an app that is no longer filtered. The selection is
