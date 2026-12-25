@@ -63,6 +63,29 @@ impl ListFiles {
         Ok(true)
     }
 
+    /// Same atomic publication contract as [`Self::publish_if_current`], while
+    /// computing which recently allowed `(app, host)` pairs become newly blocked.
+    pub fn publish_with_canary(
+        &self,
+        active: &RwLock<Arc<Filters>>,
+        generation: u64,
+        result: Result<Filters>,
+        seen_allowed: &[(String, String)],
+    ) -> Result<(bool, Vec<super::canary::CanaryHit>)> {
+        if self.generation != generation {
+            return Ok((false, Vec::new()));
+        }
+        let filters = Arc::new(result?);
+        let hits = {
+            let current = active.read().unwrap();
+            super::canary::newly_blocked_active_hosts(&current, &filters, seen_allowed)
+        };
+        let old = std::mem::replace(&mut *active.write().unwrap(), filters);
+        drop(old);
+        crate::limits::trim_heap();
+        Ok((true, hits))
+    }
+
     pub fn filters(&self, cache: Option<&Path>, debug: bool) -> Result<Filters> {
         crate::public_suffix::install();
         let cache = cache.filter(|_| !debug);

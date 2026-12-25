@@ -227,6 +227,11 @@ fn inspect_payload(
                 mark_rewritten_headers(headers, blocked.len());
                 return (Bytes::from(blocked), true);
             }
+            if let Some(rewritten) = dns::rewrite_quic_hints(&shared.ctx, shared.uid, &reply) {
+                inspect.lookup.finish(DnsOutcome::Reply, &rewritten);
+                mark_rewritten_headers(headers, rewritten.len());
+                return (Bytes::from(rewritten), true);
+            }
             inspect.lookup.finish(DnsOutcome::Reply, &reply);
             if fix_length {
                 set_fixed_length(headers, reply.len());

@@ -26,6 +26,9 @@ pub trait Policy {
     fn blocks_lookup(&self, uid: u32, host: &str) -> bool;
     fn allows_host(&self, uid: u32, host: &str) -> bool;
     fn blocks_alias(&self, uid: u32, target: &str) -> bool;
+    fn quic_allowed(&self, _uid: u32) -> bool {
+        true
+    }
 }
 
 impl<T: Policy + ?Sized> Policy for Arc<T> {
@@ -47,6 +50,10 @@ impl<T: Policy + ?Sized> Policy for Arc<T> {
 
     fn blocks_alias(&self, uid: u32, target: &str) -> bool {
         (**self).blocks_alias(uid, target)
+    }
+
+    fn quic_allowed(&self, uid: u32) -> bool {
+        (**self).quic_allowed(uid)
     }
 }
 
@@ -95,4 +102,13 @@ pub fn filter_reply(
     let targets = cname_targets(reply, &host);
     alias_blocked(policy, uid, &host, &targets)
         .then(|| question.local_answer_with(ttl, false, policy.dns_block_response()))
+}
+
+/// Rewrites SVCB/HTTPS answers to strip `h3` ALPN and IP hints when QUIC is
+/// disallowed for `uid`, keeping HTTP/2 negotiation fast without UDP timeouts.
+pub fn rewrite_quic_hints(policy: &impl Policy, uid: u32, reply: &[u8]) -> Option<Vec<u8>> {
+    if policy.quic_allowed(uid) {
+        return None;
+    }
+    super::svcb::strip_quic_hints(reply)
 }

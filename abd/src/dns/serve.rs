@@ -104,6 +104,10 @@ pub(super) trait Host: Send + Sync + 'static {
     fn filter_reply(&self, _uid: u32, _query: &[u8], _reply: &[u8]) -> Option<Vec<u8>> {
         None
     }
+    /// Strips `h3` ALPN and IP hints from SVCB/HTTPS replies for non-QUIC apps.
+    fn rewrite_quic_hints(&self, _uid: u32, _reply: &[u8]) -> Option<Vec<u8>> {
+        None
+    }
     /// Resolves `query` over configured DoT/DoH when encrypted upstream DNS is
     /// enabled, returning `None` in system-DNS mode.
     fn encrypted_query(&self, _origin: Origin, _query: &[u8]) -> Option<EncryptedReply> {
@@ -293,10 +297,13 @@ pub(super) async fn datagram(
                     }
                 },
             };
-            let filtered = host
-                .filter_reply(uid, &query, &upstream)
-                .inspect(|_| outcome = dns::DnsOutcome::AliasBlocked)
-                .unwrap_or(upstream);
+            let filtered = match host.filter_reply(uid, &query, &upstream) {
+                Some(blocked) => {
+                    outcome = dns::DnsOutcome::AliasBlocked;
+                    blocked
+                }
+                None => host.rewrite_quic_hints(uid, &upstream).unwrap_or(upstream),
+            };
             if from_encrypted && filtered.len() > dns::edns_udp_size(&query) {
                 match dns::Question::parse(&query, false) {
                     Some(q) => q.local_answer(0, true),
@@ -400,9 +407,15 @@ async fn converse(host: &dyn Host, origin: &Origin, mut app: TcpStream) -> io::R
                         .await
                         .map_err(|_| io::ErrorKind::TimedOut)??,
                 };
-                host.filter_reply(origin.uid(), &query, &upstream)
-                    .inspect(|_| outcome = dns::DnsOutcome::AliasBlocked)
-                    .unwrap_or(upstream)
+                match host.filter_reply(origin.uid(), &query, &upstream) {
+                    Some(blocked) => {
+                        outcome = dns::DnsOutcome::AliasBlocked;
+                        blocked
+                    }
+                    None => host
+                        .rewrite_quic_hints(origin.uid(), &upstream)
+                        .unwrap_or(upstream),
+                }
             }
         };
         lookup.finish(outcome, &answer);

@@ -43,6 +43,8 @@ pub use crate::list_files::{ListFiles, MAX_LIST};
 use crate::rule::javascript::ScriptTable;
 
 mod address_rules;
+mod canary;
+pub use canary::{CanaryHit, newly_blocked_active_hosts};
 mod app_patterns;
 mod app_rules;
 mod cache;

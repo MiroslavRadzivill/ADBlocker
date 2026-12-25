@@ -368,6 +368,10 @@ impl Host for System {
         dns::filter_reply(&self.ctx, uid, &question, reply, TTL)
     }
 
+    fn rewrite_quic_hints(&self, uid: u32, reply: &[u8]) -> Option<Vec<u8>> {
+        dns::rewrite_quic_hints(&self.ctx, uid, reply)
+    }
+
     fn encrypted_query(&self, origin: Origin, query: &[u8]) -> Option<serve::EncryptedReply> {
         let cfg = self.ctx.dns_config();
         if cfg.mode == DnsMode::System {

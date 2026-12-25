@@ -488,6 +488,10 @@ impl crate::dns::Policy for Ctx {
     fn blocks_alias(&self, uid: u32, target: &str) -> bool {
         Self::blocks_alias(self, uid, target)
     }
+
+    fn quic_allowed(&self, uid: u32) -> bool {
+        self.app_quic_allowed(uid)
+    }
 }
 
 impl crate::dns::LookupContext for Ctx {

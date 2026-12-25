@@ -26,6 +26,10 @@
          manager starts it at boot. WorkManager declares it as well. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
+    <!-- Android 17 (API 37) requires ACCESS_LOCAL_NETWORK for local-network
+         connections made by VPN and local daemon communication. -->
+    <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
+
     <application
         android:name=".ADBlockerApplication"
         android:allowBackup="false"

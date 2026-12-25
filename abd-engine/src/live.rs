@@ -179,6 +179,22 @@ impl Hub {
         buf.clear();
     }
 
+    /// Returns deduplicated `(app, host)` pairs that were allowed while the
+    /// opt-in rolling buffer is active. Returns empty when buffering is off.
+    pub fn buffered_allowed_hosts(&self) -> Vec<(String, String)> {
+        if !self.buffer_enabled() {
+            return Vec::new();
+        }
+        let buf = self.buffer.lock().unwrap();
+        let mut seen = std::collections::BTreeSet::new();
+        for ev in buf.iter() {
+            if matches!(ev.verdict, Seen::Allowed) && !ev.host.is_empty() {
+                seen.insert((ev.app.clone(), ev.host.clone()));
+            }
+        }
+        seen.into_iter().collect()
+    }
+
     pub(crate) fn request(&self, app: &str, host: &str, request: Observation<'_>) {
         self.send(app, |time| {
             let valid = valid_method(request.method);

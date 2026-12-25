@@ -19,10 +19,12 @@
 
 mod observation;
 mod policy;
+mod svcb;
 pub use crate::protocol_types::{DnsOutcome, DnsTransport};
 pub use observation::{Lookup, LookupContext};
-pub use policy::{Policy, alias_blocked, blocked_answer, filter_reply};
+pub use policy::{Policy, alias_blocked, blocked_answer, filter_reply, rewrite_quic_hints};
 use std::io;
+pub use svcb::strip_quic_hints;
 
 use tokio::io::{AsyncRead, AsyncReadExt as _, AsyncWrite, AsyncWriteExt as _};
 

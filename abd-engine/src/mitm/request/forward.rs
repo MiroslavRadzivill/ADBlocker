@@ -209,7 +209,13 @@ async fn forward_response(
     // Remove headers before the body rewrite and cosmetic code use the head
     // for the app. Content-Type, framing, encoding and CSP are protected.
     if resp.status() != StatusCode::SWITCHING_PROTOCOLS {
-        apply_response_headers(resp.headers_mut(), &mut rewrite, stealth, csp_document);
+        apply_response_headers(
+            resp.headers_mut(),
+            &mut rewrite,
+            stealth,
+            csp_document,
+            !shared.ctx.app_quic_allowed(shared.uid),
+        );
     }
     if !allow_transform {
         return (
@@ -253,6 +259,7 @@ fn apply_response_headers(
     rewrite: &mut RewritePlan,
     stealth: crate::stealth::StealthPlan,
     csp_document: bool,
+    strip_h3_alt_svc: bool,
 ) {
     if csp_document && let Some(csp) = rewrite.csp.take() {
         headers.append(CONTENT_SECURITY_POLICY, csp);
@@ -260,8 +267,45 @@ fn apply_response_headers(
     for name in rewrite.response_headers.drain(..) {
         headers.remove(name);
     }
+    if strip_h3_alt_svc {
+        strip_alt_svc_h3(headers);
+    }
     cookie::response(headers, rewrite.cookie_rules());
     stealth::apply_response_headers(stealth, headers);
+}
+
+fn strip_alt_svc_h3(headers: &mut hyper::HeaderMap) {
+    if !headers.contains_key(hyper::header::ALT_SVC) {
+        return;
+    }
+    let mut kept = Vec::new();
+    for val in headers.get_all(hyper::header::ALT_SVC) {
+        let Ok(s) = val.to_str() else {
+            continue;
+        };
+        let filtered: Vec<&str> = s
+            .split(',')
+            .map(str::trim)
+            .filter(|entry| !entry.is_empty() && !is_h3_alt_svc(entry))
+            .collect();
+        if !filtered.is_empty() {
+            kept.push(filtered.join(", "));
+        }
+    }
+    headers.remove(hyper::header::ALT_SVC);
+    for entry in kept {
+        if let Ok(hv) = hyper::header::HeaderValue::from_str(&entry) {
+            headers.append(hyper::header::ALT_SVC, hv);
+        }
+    }
+}
+
+fn is_h3_alt_svc(entry: &str) -> bool {
+    let proto = entry.split('=').next().unwrap_or("").trim();
+    proto.eq_ignore_ascii_case("h3")
+        || proto
+            .get(..3)
+            .is_some_and(|p| p.eq_ignore_ascii_case("h3-"))
 }
 
 async fn decode_if_needed(
@@ -388,5 +432,49 @@ pub(in crate::mitm) async fn finish_tunnel(shared: &Shared) {
     let tunnel = shared.tunnel.lock().unwrap().take();
     if let Some(tunnel) = tunnel {
         let _ = tunnel.await;
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn strip_alt_svc_removes_h3_entries_and_preserves_h2_and_clear() {
+        let mut headers = hyper::HeaderMap::new();
+        headers.append(
+            hyper::header::ALT_SVC,
+            hyper::header::HeaderValue::from_static(
+                "h3=\":443\"; ma=86400, h3-29=\":443\"; ma=86400, h2=\":443\"; ma=3600",
+            ),
+        );
+        strip_alt_svc_h3(&mut headers);
+        assert_eq!(
+            headers
+                .get(hyper::header::ALT_SVC)
+                .unwrap()
+                .to_str()
+                .unwrap(),
+            "h2=\":443\"; ma=3600"
+        );
+
+        let mut h3_only = hyper::HeaderMap::new();
+        h3_only.insert(
+            hyper::header::ALT_SVC,
+            hyper::header::HeaderValue::from_static("h3=\":443\"; ma=2592000"),
+        );
+        strip_alt_svc_h3(&mut h3_only);
+        assert!(!h3_only.contains_key(hyper::header::ALT_SVC));
+
+        let mut clear = hyper::HeaderMap::new();
+        clear.insert(
+            hyper::header::ALT_SVC,
+            hyper::header::HeaderValue::from_static("clear"),
+        );
+        strip_alt_svc_h3(&mut clear);
+        assert_eq!(
+            clear.get(hyper::header::ALT_SVC).unwrap().to_str().unwrap(),
+            "clear"
+        );
     }
 }
