@@ -218,9 +218,7 @@ const EMPTY_PNG_1X1: &[u8] = b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x
 fn url_path_ext(url: &str) -> &str {
     let without_query = url.split(['?', '#']).next().unwrap_or(url);
     let last_seg = without_query.rsplit('/').next().unwrap_or("");
-    last_seg
-        .rsplit_once('.')
-        .map_or("", |(_, ext)| ext)
+    last_seg.rsplit_once('.').map_or("", |(_, ext)| ext)
 }
 
 fn mimic_response(kind: RequestKind, url: &str) -> Response<Body> {
@@ -259,7 +257,11 @@ fn mimic_response(kind: RequestKind, url: &str) -> Response<Body> {
         .header(CONTENT_LENGTH, body.len())
         .header(ACCESS_CONTROL_ALLOW_ORIGIN, "*")
         .header(CACHE_CONTROL, "no-store")
-        .body(Full::new(Bytes::from_static(body)).map_err(|e| match e {}).boxed())
+        .body(
+            Full::new(Bytes::from_static(body))
+                .map_err(|e| match e {})
+                .boxed(),
+        )
         .expect("fixed mimic response headers")
 }
 

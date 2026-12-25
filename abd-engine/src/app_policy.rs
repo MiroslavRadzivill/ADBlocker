@@ -254,13 +254,21 @@ mod tests {
                 .quic_allowed("com.example.bank")
         );
 
-        assert!(!AppPolicies::try_load(&file).unwrap().mimic_enabled("com.example.bank"));
+        assert!(
+            !AppPolicies::try_load(&file)
+                .unwrap()
+                .mimic_enabled("com.example.bank")
+        );
         AppPolicies::set(&file, "com.example.bank", Key::Mimic, true).unwrap();
         let loaded = AppPolicies::try_load(&file).unwrap();
         assert!(loaded.mimic_enabled("com.example.bank"));
         assert!(!loaded.mimic_enabled("10:com.example.work"));
         AppPolicies::set(&file, "com.example.bank", Key::Mimic, false).unwrap();
-        assert!(!AppPolicies::try_load(&file).unwrap().mimic_enabled("com.example.bank"));
+        assert!(
+            !AppPolicies::try_load(&file)
+                .unwrap()
+                .mimic_enabled("com.example.bank")
+        );
 
         AppPolicies::set(&file, "com.example.bank", Key::Https, true).unwrap();
         let loaded = AppPolicies::try_load(&file).unwrap();
