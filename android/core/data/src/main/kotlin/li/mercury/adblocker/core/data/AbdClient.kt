@@ -29,11 +29,11 @@ import li.mercury.adblocker.core.data.protocol.WorkProfile
 import li.mercury.adblocker.core.data.protocol.encodeRuleTrial
 import li.mercury.adblocker.core.data.protocol.encodeTemporary
 import li.mercury.adblocker.core.data.protocol.parseAllowList
-import li.mercury.adblocker.core.data.protocol.parseBisect
 import li.mercury.adblocker.core.data.protocol.parseAppEligibility
 import li.mercury.adblocker.core.data.protocol.parseAppSelections
 import li.mercury.adblocker.core.data.protocol.parseApps
 import li.mercury.adblocker.core.data.protocol.parseBackupImport
+import li.mercury.adblocker.core.data.protocol.parseBisect
 import li.mercury.adblocker.core.data.protocol.parseBundledHttpsExclusions
 import li.mercury.adblocker.core.data.protocol.parseCheck
 import li.mercury.adblocker.core.data.protocol.parseDnsConfig
