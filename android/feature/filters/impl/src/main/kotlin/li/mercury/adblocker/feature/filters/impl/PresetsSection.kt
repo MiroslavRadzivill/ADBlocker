@@ -327,80 +327,83 @@ internal fun BisectSection(state: FiltersUiState, actions: FiltersActions, modif
             is ReadState.Available -> {
                 val search = bisect.value
                 when (search.phase) {
-                    "testing" -> {
-                        Text(
-                            stringResource(
-                                R.string.feature_filters_bisect_step,
-                                search.step,
-                                search.disabledNow.size,
-                                search.candidates.size,
-                            ),
-                            style = MaterialTheme.typography.bodyLarge,
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-                        )
-                        Row(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
-                            FilledTonalButton(onClick = { actions.bisectAnswer(true) }, enabled = !state.bisectBusy) {
-                                Text(stringResource(R.string.feature_filters_bisect_works))
-                            }
-                            TextButton(onClick = { actions.bisectAnswer(false) }, enabled = !state.bisectBusy) {
-                                Text(stringResource(R.string.feature_filters_bisect_broken))
-                            }
-                            TextButton(onClick = actions.bisectCancel, enabled = !state.bisectBusy) {
-                                Text(stringResource(R.string.feature_filters_cancel))
-                            }
-                        }
-                    }
+                    "testing" -> BisectTestingStep(search, state.bisectBusy, actions)
 
                     "found" -> {
-                        val culprit = state.lists.firstOrNull { it.url == search.culprit }
-                        Text(
-                            stringResource(
-                                R.string.feature_filters_bisect_found,
-                                culprit?.let { listTitle(it) } ?: search.culprit.orEmpty(),
-                            ),
-                            style = MaterialTheme.typography.bodyLarge,
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-                        )
-                        Column(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
-                            FilledTonalButton(onClick = { actions.bisectResolve("disable") }, enabled = !state.bisectBusy) {
-                                Text(stringResource(R.string.feature_filters_bisect_disable))
-                            }
-                            if (search.app != null) {
-                                TextButton(onClick = { actions.bisectResolve("exclude") }, enabled = !state.bisectBusy) {
-                                    Text(stringResource(R.string.feature_filters_bisect_exclude))
-                                }
-                            }
-                            TextButton(onClick = { actions.bisectResolve("keep") }, enabled = !state.bisectBusy) {
-                                Text(stringResource(R.string.feature_filters_bisect_keep))
-                            }
-                        }
+                        val culpritTitle = state.lists.firstOrNull { it.url == search.culprit }?.let { listTitle(it) } ?: search.culprit.orEmpty()
+                        BisectFoundStep(search, culpritTitle, state.bisectBusy, actions)
                     }
 
-                    else -> {
-                        if (search.phase == "none") {
-                            Text(
-                                stringResource(R.string.feature_filters_bisect_none),
-                                style = MaterialTheme.typography.bodyLarge,
-                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-                            )
-                        }
-                        OutlinedTextField(
-                            value = app,
-                            onValueChange = { app = it.trim() },
-                            label = { Text(stringResource(R.string.feature_filters_bisect_app_hint)) },
-                            singleLine = true,
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp).fillMaxWidth(),
-                        )
-                        FilledTonalButton(
-                            onClick = { actions.bisectStart(app.ifBlank { null }) },
-                            enabled = !state.bisectBusy,
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-                        ) {
-                            Text(stringResource(R.string.feature_filters_bisect_start))
-                        }
-                    }
+                    else -> BisectIdleStep(search, app, { app = it.trim() }, state.bisectBusy, actions)
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun BisectTestingStep(search: BisectState, busy: Boolean, actions: FiltersActions) {
+    Text(
+        stringResource(R.string.feature_filters_bisect_step, search.step, search.disabledNow.size, search.candidates.size),
+        style = MaterialTheme.typography.bodyLarge,
+        modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+    )
+    Row(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
+        FilledTonalButton(onClick = { actions.bisectAnswer(true) }, enabled = !busy) {
+            Text(stringResource(R.string.feature_filters_bisect_works))
+        }
+        TextButton(onClick = { actions.bisectAnswer(false) }, enabled = !busy) {
+            Text(stringResource(R.string.feature_filters_bisect_broken))
+        }
+        TextButton(onClick = actions.bisectCancel, enabled = !busy) {
+            Text(stringResource(R.string.feature_filters_cancel))
+        }
+    }
+}
+
+@Composable
+private fun BisectFoundStep(search: BisectState, culpritTitle: String, busy: Boolean, actions: FiltersActions) {
+    Text(
+        stringResource(R.string.feature_filters_bisect_found, culpritTitle),
+        style = MaterialTheme.typography.bodyLarge,
+        modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+    )
+    Column(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
+        FilledTonalButton(onClick = { actions.bisectResolve("disable") }, enabled = !busy) {
+            Text(stringResource(R.string.feature_filters_bisect_disable))
+        }
+        if (search.app != null) {
+            TextButton(onClick = { actions.bisectResolve("exclude") }, enabled = !busy) {
+                Text(stringResource(R.string.feature_filters_bisect_exclude))
+            }
+        }
+        TextButton(onClick = { actions.bisectResolve("keep") }, enabled = !busy) {
+            Text(stringResource(R.string.feature_filters_bisect_keep))
+        }
+    }
+}
+
+@Composable
+private fun BisectIdleStep(search: BisectState, app: String, onAppChange: (String) -> Unit, busy: Boolean, actions: FiltersActions) {
+    if (search.phase == "none") {
+        Text(
+            stringResource(R.string.feature_filters_bisect_none),
+            style = MaterialTheme.typography.bodyLarge,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+        )
+    }
+    OutlinedTextField(
+        value = app,
+        onValueChange = onAppChange,
+        label = { Text(stringResource(R.string.feature_filters_bisect_app_hint)) },
+        singleLine = true,
+        modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp).fillMaxWidth(),
+    )
+    FilledTonalButton(
+        onClick = { actions.bisectStart(app.ifBlank { null }) },
+        enabled = !busy,
+        modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+    ) {
+        Text(stringResource(R.string.feature_filters_bisect_start))
     }
 }
