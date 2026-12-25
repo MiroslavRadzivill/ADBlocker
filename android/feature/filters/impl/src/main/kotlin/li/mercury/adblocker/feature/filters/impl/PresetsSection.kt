@@ -38,6 +38,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import li.mercury.adblocker.core.designsystem.icon.AdbIcons
+import li.mercury.adblocker.core.model.BisectState
 import li.mercury.adblocker.core.model.DoctorCheck
 import li.mercury.adblocker.core.model.FilterList
 import li.mercury.adblocker.core.model.ListPreset

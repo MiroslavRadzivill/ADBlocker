@@ -69,9 +69,9 @@ import li.mercury.adblocker.core.model.DailyStats
 import li.mercury.adblocker.core.model.DnsConfig
 import li.mercury.adblocker.core.model.DoctorCheck
 import li.mercury.adblocker.core.model.FilterList
-import li.mercury.adblocker.core.model.ListPreset
 import li.mercury.adblocker.core.model.FilteredApp
 import li.mercury.adblocker.core.model.FilteringScope
+import li.mercury.adblocker.core.model.ListPreset
 import li.mercury.adblocker.core.model.PinnedHost
 import li.mercury.adblocker.core.model.ProxyConfig
 import li.mercury.adblocker.core.model.ProxyPasswordUpdate
