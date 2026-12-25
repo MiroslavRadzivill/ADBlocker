@@ -59,5 +59,7 @@
   - `PhantomID` (`ff2bed0`): хаб + `CausalBusContract` + `CausalCorrelator` (unit-тесты) + `CausalBusProvider` + on-tap `CausalBusCard` на `AppSpoofScreen`.
   - `PhantomRoot` (`4143cc5`): `df.root.causal` (`BootGuard` pause / epoch mismatch / fail count / last `RunLogStore` completion `rc=`).
   - `FastInstaller` (`1dc620c`): `com.custom.fastinstaller.causal` (`install_history_json` + недавнее обновление + источник установки + статус спуфа источника).
-  - `ADBlocker` *(текущий коммит)*: `li.mercury.adblocker.causal` (статус фильтрации, пауза, `mimic`/`quic`/`https`, число pinned-сертификатов без утечки доменов/URL).
+  - `ADBlocker` (`5150506`): `li.mercury.adblocker.causal` (статус фильтрации, пауза, `mimic`/`quic`/`https`, число pinned-сертификатов без утечки доменов/URL) + `release-badging.txt`.
+- **Фикс E2E-гонки (`ed9398b`):** в `scripts/check-device.sh` сохраняется `chosen_count` до `scope all` и выполняется ожидание возврата `filtering_apps` после `scope chosen` перед запуском `shared-uid.sh`; в `scripts/check/shared-uid.sh` при таймауте печатается `last: $actual`.
+- **Финальный CI [`51825231112`](https://github.com/MiroslavRadzivill/ADBlocker/actions/runs/51825231112) (`ed9398b`) = `completed / success`** (обе джобы: `Build and test` и `Root and VPN on Android 15`).
 - **Остаётся за пользователем:** живая проверка CORS на трекере, автостарта с `ACCESS_LOCAL_NETWORK` на Android 17 и Read-Only Causal Bus на телефоне.
