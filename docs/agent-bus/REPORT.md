@@ -73,3 +73,7 @@
 
 ## Обновление: удаление Causal Bus
 - Удалён `Read-Only Causal Bus v1` (`CausalBusProvider.kt`, `READ_CAUSAL_BUS` из манифеста и `release-badging.txt`). Детектор конфликтов сети и все фичи задач 001/002 сохранены.
+
+## Финальный статус (`e1e00e3`, CI `51839878744` = `success`)
+- Обе джобы (`Build and test` и `Root and VPN on Android 15`) зелёные; свежий подписанный модуль `CN=Neuromaniac AI` передан пользователю.
+- Остаток на следующий шаг (по ревью Muse): UI-предупреждение для `Canary Diff` (`publish_with_canary`), плюс живой тест Частного DNS, CORS с `credentials: include` и `ACCESS_LOCAL_NETWORK` на Android 17.
