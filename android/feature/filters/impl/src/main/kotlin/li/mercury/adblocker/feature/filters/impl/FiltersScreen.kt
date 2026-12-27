@@ -332,6 +332,7 @@ private fun FiltersOverlay(
             ListInfoSheet(
                 list = list,
                 updating = state.updating?.containsKey(list.url) == true,
+                usesVpn = state.usesVpn,
                 onUpdate = {
                     actions.updateList(list.url)
                     onDismiss()
