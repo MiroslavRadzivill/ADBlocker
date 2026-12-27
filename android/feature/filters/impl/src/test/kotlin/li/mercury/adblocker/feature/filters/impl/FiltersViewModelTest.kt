@@ -65,6 +65,12 @@ class FiltersViewModelTest {
         override suspend fun trustedSites() = emptyList<String>()
     }
 
+    private fun newViewModel(
+        lists: ListsRepository,
+        rules: RulesRepository = noCustomRules,
+        changes: DataChanges = DataChanges(),
+    ) = FiltersViewModel(lists, rules, TestUserDataRepository(), changes)
+
     @Test
     fun givenPendingCopies_whenTheEnginePublishes_thenOnlyListMetadataIsRefreshed() = runTest {
         var reads = 0
