@@ -24,4 +24,15 @@
          standard list installed apps only with this runtime permission. -->
     <uses-permission android:name="com.android.permission.GET_INSTALLED_APPS" />
 
+    <application>
+        <!-- LSPosed and Vector hand over their connection here, as root. Only
+             the system grants the permission, so the apps a user installs
+             cannot pose as one. -->
+        <provider
+            android:name="io.github.libxposed.service.XposedProvider"
+            android:authorities="${applicationId}.XposedService"
+            android:exported="true"
+            android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
+    </application>
+
 </manifest>

@@ -26,7 +26,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import li.mercury.adblocker.core.designsystem.icon.AdbIcons
+import li.mercury.adblocker.core.model.CertificateOption
 import li.mercury.adblocker.core.model.FilteredApp
+import li.mercury.adblocker.core.ui.CertificateItem
 import li.mercury.adblocker.core.ui.SectionHeader
 import li.mercury.adblocker.core.ui.SegmentedGroup
 import li.mercury.adblocker.core.ui.SegmentedToggleItem
@@ -35,17 +37,20 @@ import li.mercury.adblocker.core.ui.SegmentedToggleItem
 @Composable
 internal fun AppOverrides(
     filter: FilteredApp,
+    certificate: CertificateOption?,
     onHttpsChange: (Boolean) -> Unit,
     onCosmeticChange: (Boolean) -> Unit,
     onQuicChange: (Boolean) -> Unit,
     onMimicChange: (Boolean) -> Unit,
+    onCertificateChange: (Boolean) -> Unit,
 ) {
     SectionHeader(stringResource(R.string.feature_appdetail_filtering_options))
-    SegmentedGroup(4) { index ->
+    val count = if (certificate == null) 4 else 5
+    SegmentedGroup(count) { index ->
         when (index) {
             0 -> OverrideRow(
                 index = 0,
-                count = 4,
+                count = count,
                 title = R.string.feature_appdetail_https_filtering,
                 summary = R.string.feature_appdetail_https_filtering_text,
                 checked = filter.httpsEnabled,
@@ -54,7 +59,7 @@ internal fun AppOverrides(
 
             1 -> OverrideRow(
                 index = 1,
-                count = 4,
+                count = count,
                 title = R.string.feature_appdetail_cosmetic,
                 summary = R.string.feature_appdetail_cosmetic_text,
                 checked = filter.cosmeticEnabled,
@@ -63,21 +68,23 @@ internal fun AppOverrides(
 
             2 -> OverrideRow(
                 index = 2,
-                count = 4,
+                count = count,
                 title = R.string.feature_appdetail_quic,
                 summary = R.string.feature_appdetail_quic_text,
                 checked = filter.quicAllowed,
                 onChange = onQuicChange,
             )
 
-            else -> OverrideRow(
+            3 -> OverrideRow(
                 index = 3,
-                count = 4,
+                count = count,
                 title = R.string.feature_appdetail_mimic,
                 summary = R.string.feature_appdetail_mimic_text,
                 checked = filter.mimicEnabled,
                 onChange = onMimicChange,
             )
+
+            else -> certificate?.let { CertificateItem(index, count, it, onCertificateChange) }
         }
     }
 }
