@@ -9,7 +9,11 @@
         "https://ublockorigin.pages.dev/thirdparties/easylist.txt"
       ],
       "title": "EasyList",
-      "descriptions": {"en": "Main ad blocking list", "zh": "主要的广告过滤规则", "ru": "Основной список блокировки рекламы"},
+      "descriptions": {
+        "en": "Main ad blocking list",
+        "zh": "主要的广告过滤规则",
+        "ru": "Основной список блокировки рекламы"
+      },
       "category": "Ads",
       "defaultEnabled": true
     },
@@ -23,7 +27,11 @@
         "https://raw.githubusercontent.com/AdguardTeam/FiltersRegistry/master/platforms/android/filters/11.txt"
       ],
       "title": "AdGuard Mobile Ads",
-      "descriptions": {"en": "Ads in mobile apps", "zh": "移动应用中的广告", "ru": "Реклама в мобильных приложениях"},
+      "descriptions": {
+        "en": "Ads in mobile apps",
+        "zh": "移动应用中的广告",
+        "ru": "Реклама в мобильных приложениях"
+      },
       "category": "Ads",
       "defaultEnabled": true
     },
@@ -35,7 +43,11 @@
         "https://gitlab.com/hagezi/mirror/-/raw/main/dns-blocklists/adblock/light.txt"
       ],
       "title": "HaGeZi Multi Light",
-      "descriptions": {"en": "Ad and tracking domains that apps use", "zh": "应用使用的广告和跟踪域名", "ru": "Рекламные и трекинговые домены, которые используют приложения"},
+      "descriptions": {
+        "en": "Ad and tracking domains that apps use",
+        "zh": "应用使用的广告和跟踪域名",
+        "ru": "Рекламные и трекинговые домены, которые используют приложения"
+      },
       "category": "Ads",
       "defaultEnabled": true
     },
@@ -48,7 +60,11 @@
         "https://ublockorigin.pages.dev/filters/filters.min.txt"
       ],
       "title": "uBlock filters",
-      "descriptions": {"en": "Rules maintained by uBlock Origin", "zh": "uBlock Origin 维护的规则", "ru": "Правила команды uBlock Origin"},
+      "descriptions": {
+        "en": "Rules maintained by uBlock Origin",
+        "zh": "uBlock Origin 维护的规则",
+        "ru": "Правила команды uBlock Origin"
+      },
       "category": "Ads",
       "defaultEnabled": true
     },
@@ -59,7 +75,11 @@
         "https://ublockorigin.pages.dev/thirdparties/easyprivacy.txt"
       ],
       "title": "EasyPrivacy",
-      "descriptions": {"en": "Trackers and analytics", "zh": "跟踪器和分析", "ru": "Трекеры и аналитика"},
+      "descriptions": {
+        "en": "Trackers and analytics",
+        "zh": "跟踪器和分析",
+        "ru": "Трекеры и аналитика"
+      },
       "category": "Privacy",
       "defaultEnabled": true
     },
@@ -70,11 +90,22 @@
         "https://cdn.jsdelivr.net/gh/easylist/easylistchina@master/easylistchina.txt"
       ],
       "title": "EasyList China",
-      "descriptions": {"en": "Ads on Chinese sites", "zh": "中文网站的广告", "ru": "Реклама на китайских сайтах"},
+      "descriptions": {
+        "en": "Ads on Chinese sites",
+        "zh": "中文网站的广告",
+        "ru": "Реклама на китайских сайтах"
+      },
       "category": "Regional",
       "offerInSetup": true,
-      "defaultLanguages": ["zh"],
-      "defaultRegions": ["CN", "HK", "MO", "TW"]
+      "defaultLanguages": [
+        "zh"
+      ],
+      "defaultRegions": [
+        "CN",
+        "HK",
+        "MO",
+        "TW"
+      ]
     },
     {
       "id": "adguard_russian",
@@ -83,21 +114,50 @@
       "trustedScripts": true,
       "url": "https://filters.adtidy.org/android/filters/1.txt",
       "title": "AdGuard Russian",
-      "descriptions": {"en": "Ads on Russian-language sites and apps", "zh": "俄语网站和应用中的广告", "ru": "Реклама на русскоязычных сайтах и в приложениях"},
+      "descriptions": {
+        "en": "Ads on Russian-language sites and apps",
+        "zh": "俄语网站和应用中的广告",
+        "ru": "Реклама на русскоязычных сайтах и в приложениях"
+      },
       "category": "Regional",
       "offerInSetup": true,
-      "defaultLanguages": ["ru", "be", "uk"],
-      "defaultRegions": ["RU", "BY", "UA", "KZ"]
+      "defaultLanguages": [
+        "ru",
+        "be",
+        "uk"
+      ],
+      "defaultRegions": [
+        "RU",
+        "BY",
+        "UA",
+        "KZ"
+      ],
+      "mirrors": [
+        "https://raw.githubusercontent.com/AdguardTeam/FiltersRegistry/master/platforms/android/filters/1.txt"
+      ]
     },
     {
       "id": "ru_adlist",
       "url": "https://raw.githubusercontent.com/easylist/ruadlist/master/advblock.txt",
       "title": "RU AdList",
-      "descriptions": {"en": "Ads on Russian-language sites (EasyList RU)", "zh": "俄语网站广告 (EasyList RU)", "ru": "Реклама на русскоязычных сайтах (EasyList RU)"},
+      "descriptions": {
+        "en": "Ads on Russian-language sites (EasyList RU)",
+        "zh": "俄语网站广告 (EasyList RU)",
+        "ru": "Реклама на русскоязычных сайтах (EasyList RU)"
+      },
       "category": "Regional",
       "offerInSetup": true,
-      "defaultLanguages": ["ru", "be", "uk"],
-      "defaultRegions": ["RU", "BY", "UA", "KZ"]
+      "defaultLanguages": [
+        "ru",
+        "be",
+        "uk"
+      ],
+      "defaultRegions": [
+        "RU",
+        "BY",
+        "UA",
+        "KZ"
+      ]
     },
     {
       "id": "adguard_social",
@@ -105,16 +165,30 @@
       "trustedScriptlets": true,
       "url": "https://filters.adtidy.org/android/filters/4.txt",
       "title": "AdGuard Social Media",
-      "descriptions": {"en": "Social media widgets and share buttons", "zh": "社交媒体小部件和分享按钮", "ru": "Виджеты соцсетей и кнопки «поделиться»"},
-      "category": "Annoyances"
+      "descriptions": {
+        "en": "Social media widgets and share buttons",
+        "zh": "社交媒体小部件和分享按钮",
+        "ru": "Виджеты соцсетей и кнопки «поделиться»"
+      },
+      "category": "Annoyances",
+      "mirrors": [
+        "https://raw.githubusercontent.com/AdguardTeam/FiltersRegistry/master/platforms/android/filters/4.txt"
+      ]
     },
     {
       "id": "adguard_url_tracking",
       "trustedResponseRules": true,
       "url": "https://filters.adtidy.org/android/filters/17.txt",
       "title": "AdGuard URL Tracking",
-      "descriptions": {"en": "Removes tracking parameters from URLs", "zh": "移除 URL 中的跟踪参数", "ru": "Убирает трекинговые параметры из ссылок"},
-      "category": "Privacy"
+      "descriptions": {
+        "en": "Removes tracking parameters from URLs",
+        "zh": "移除 URL 中的跟踪参数",
+        "ru": "Убирает трекинговые параметры из ссылок"
+      },
+      "category": "Privacy",
+      "mirrors": [
+        "https://raw.githubusercontent.com/AdguardTeam/FiltersRegistry/master/platforms/android/filters/17.txt"
+      ]
     },
     {
       "id": "adguard_base",
@@ -126,14 +200,22 @@
         "https://raw.githubusercontent.com/AdguardTeam/FiltersRegistry/master/platforms/android/filters/2.txt"
       ],
       "title": "AdGuard Base",
-      "descriptions": {"en": "AdGuard ad rules and EasyList", "zh": "AdGuard 广告规则和 EasyList", "ru": "Рекламные правила AdGuard и EasyList"},
+      "descriptions": {
+        "en": "AdGuard ad rules and EasyList",
+        "zh": "AdGuard 广告规则和 EasyList",
+        "ru": "Рекламные правила AdGuard и EasyList"
+      },
       "category": "Ads"
     },
     {
       "id": "peter_lowe",
       "url": "https://pgl.yoyo.org/adservers/serverlist.php?hostformat=adblockplus&showintro=1&mimetype=plaintext",
       "title": "Peter Lowe’s Ad and tracking server list",
-      "descriptions": {"en": "Domains that serve ads and trackers", "zh": "提供广告和跟踪器的域名", "ru": "Домены, раздающие рекламу и трекеры"},
+      "descriptions": {
+        "en": "Domains that serve ads and trackers",
+        "zh": "提供广告和跟踪器的域名",
+        "ru": "Домены, раздающие рекламу и трекеры"
+      },
       "category": "Ads"
     },
     {
@@ -144,7 +226,11 @@
         "https://raw.githubusercontent.com/AdguardTeam/FiltersRegistry/master/platforms/extension/ublock/filters/3.txt"
       ],
       "title": "AdGuard Tracking Protection",
-      "descriptions": {"en": "Tracking scripts and pixels", "zh": "跟踪脚本和像素", "ru": "Трекинговые скрипты и пиксели"},
+      "descriptions": {
+        "en": "Tracking scripts and pixels",
+        "zh": "跟踪脚本和像素",
+        "ru": "Трекинговые скрипты и пиксели"
+      },
       "category": "Privacy"
     },
     {
@@ -156,14 +242,22 @@
         "https://ublockorigin.pages.dev/filters/privacy.min.txt"
       ],
       "title": "uBlock filters – Privacy",
-      "descriptions": {"en": "Supplements EasyPrivacy", "zh": "补充 EasyPrivacy", "ru": "Дополнение к EasyPrivacy"},
+      "descriptions": {
+        "en": "Supplements EasyPrivacy",
+        "zh": "补充 EasyPrivacy",
+        "ru": "Дополнение к EasyPrivacy"
+      },
       "category": "Privacy"
     },
     {
       "id": "urlhaus",
       "url": "https://malware-filter.gitlab.io/malware-filter/urlhaus-filter.txt",
       "title": "Online Malicious URL Blocklist",
-      "descriptions": {"en": "Known malware URLs", "zh": "已知的恶意软件网址", "ru": "Известные вредоносные URL"},
+      "descriptions": {
+        "en": "Known malware URLs",
+        "zh": "已知的恶意软件网址",
+        "ru": "Известные вредоносные URL"
+      },
       "category": "Security"
     },
     {
@@ -175,7 +269,11 @@
         "https://ublockorigin.pages.dev/filters/badware.min.txt"
       ],
       "title": "uBlock filters – Badware risks",
-      "descriptions": {"en": "Scam and badware sites", "zh": "诈骗和恶意软件网站", "ru": "Мошеннические и вредоносные сайты"},
+      "descriptions": {
+        "en": "Scam and badware sites",
+        "zh": "诈骗和恶意软件网站",
+        "ru": "Мошеннические и вредоносные сайты"
+      },
       "category": "Security"
     },
     {
@@ -188,10 +286,21 @@
         "https://raw.githubusercontent.com/AdguardTeam/FiltersRegistry/master/platforms/android/filters/224.txt"
       ],
       "title": "AdGuard Chinese",
-      "descriptions": {"en": "Ads on Chinese sites, by AdGuard", "zh": "AdGuard 的中文网站广告规则", "ru": "Реклама на китайских сайтах, от AdGuard"},
+      "descriptions": {
+        "en": "Ads on Chinese sites, by AdGuard",
+        "zh": "AdGuard 的中文网站广告规则",
+        "ru": "Реклама на китайских сайтах, от AdGuard"
+      },
       "category": "Regional",
-      "defaultLanguages": ["zh"],
-      "defaultRegions": ["CN", "HK", "MO", "TW"]
+      "defaultLanguages": [
+        "zh"
+      ],
+      "defaultRegions": [
+        "CN",
+        "HK",
+        "MO",
+        "TW"
+      ]
     },
     {
       "id": "awavenue",
@@ -200,10 +309,21 @@
         "https://cdn.jsdelivr.net/gh/TG-Twilight/AWAvenue-Ads-Rule@main/AWAvenue-Ads-Rule.txt"
       ],
       "title": "AWAvenue Ads Rule",
-      "descriptions": {"en": "Ad SDKs in Chinese apps", "zh": "中文应用中的广告 SDK", "ru": "Рекламные SDK в китайских приложениях"},
+      "descriptions": {
+        "en": "Ad SDKs in Chinese apps",
+        "zh": "中文应用中的广告 SDK",
+        "ru": "Рекламные SDK в китайских приложениях"
+      },
       "category": "Regional",
-      "defaultLanguages": ["zh"],
-      "defaultRegions": ["CN", "HK", "MO", "TW"]
+      "defaultLanguages": [
+        "zh"
+      ],
+      "defaultRegions": [
+        "CN",
+        "HK",
+        "MO",
+        "TW"
+      ]
     },
     {
       "id": "anti_ad",
@@ -213,19 +333,38 @@
       ],
       "title": "anti-AD",
       "license": "MIT",
-      "descriptions": {"en": "Advertising and tracking hosts used by Chinese apps and sites", "zh": "中文应用和网站使用的广告及跟踪域名", "ru": "Рекламные и трекинговые хосты китайских приложений и сайтов"},
+      "descriptions": {
+        "en": "Advertising and tracking hosts used by Chinese apps and sites",
+        "zh": "中文应用和网站使用的广告及跟踪域名",
+        "ru": "Рекламные и трекинговые хосты китайских приложений и сайтов"
+      },
       "category": "Regional",
-      "defaultLanguages": ["zh"],
-      "defaultRegions": ["CN", "HK", "MO", "TW"]
+      "defaultLanguages": [
+        "zh"
+      ],
+      "defaultRegions": [
+        "CN",
+        "HK",
+        "MO",
+        "TW"
+      ]
     },
     {
       "id": "easylist_dutch",
       "url": "https://easylist-downloads.adblockplus.org/easylistdutch.txt",
       "title": "EasyList Dutch",
-      "descriptions": {"en": "Ads on Dutch sites", "ru": "Реклама на нидерландских сайтах"},
+      "descriptions": {
+        "en": "Ads on Dutch sites",
+        "ru": "Реклама на нидерландских сайтах"
+      },
       "category": "Regional",
-      "defaultLanguages": ["nl"],
-      "defaultRegions": ["NL", "BE"]
+      "defaultLanguages": [
+        "nl"
+      ],
+      "defaultRegions": [
+        "NL",
+        "BE"
+      ]
     },
     {
       "id": "easylist_germany",
@@ -234,79 +373,165 @@
         "https://easylist.to/easylistgermany/easylistgermany.txt"
       ],
       "title": "EasyList Germany",
-      "descriptions": {"en": "Ads on German sites", "ru": "Реклама на немецких сайтах"},
+      "descriptions": {
+        "en": "Ads on German sites",
+        "ru": "Реклама на немецких сайтах"
+      },
       "category": "Regional",
-      "defaultLanguages": ["de"],
-      "defaultRegions": ["DE", "AT", "CH"]
+      "defaultLanguages": [
+        "de"
+      ],
+      "defaultRegions": [
+        "DE",
+        "AT",
+        "CH"
+      ]
     },
     {
       "id": "easylist_italy",
       "url": "https://easylist-downloads.adblockplus.org/easylistitaly.txt",
       "title": "EasyList Italy",
-      "descriptions": {"en": "Ads on Italian sites", "ru": "Реклама на итальянских сайтах"},
+      "descriptions": {
+        "en": "Ads on Italian sites",
+        "ru": "Реклама на итальянских сайтах"
+      },
       "category": "Regional",
-      "defaultLanguages": ["it"],
-      "defaultRegions": ["IT"]
+      "defaultLanguages": [
+        "it"
+      ],
+      "defaultRegions": [
+        "IT"
+      ]
     },
     {
       "id": "easylist_polish",
       "url": "https://easylist-downloads.adblockplus.org/easylistpolish.txt",
       "title": "EasyList Polish",
-      "descriptions": {"en": "Ads on Polish sites", "ru": "Реклама на польских сайтах"},
+      "descriptions": {
+        "en": "Ads on Polish sites",
+        "ru": "Реклама на польских сайтах"
+      },
       "category": "Regional",
-      "defaultLanguages": ["pl"],
-      "defaultRegions": ["PL"]
+      "defaultLanguages": [
+        "pl"
+      ],
+      "defaultRegions": [
+        "PL"
+      ]
     },
     {
       "id": "easylist_portuguese",
       "url": "https://easylist-downloads.adblockplus.org/easylistportuguese.txt",
       "title": "EasyList Portuguese",
-      "descriptions": {"en": "Ads on Portuguese sites", "ru": "Реклама на португальских сайтах"},
+      "descriptions": {
+        "en": "Ads on Portuguese sites",
+        "ru": "Реклама на португальских сайтах"
+      },
       "category": "Regional",
-      "defaultLanguages": ["pt"],
-      "defaultRegions": ["PT", "BR"]
+      "defaultLanguages": [
+        "pt"
+      ],
+      "defaultRegions": [
+        "PT",
+        "BR"
+      ]
     },
     {
       "id": "easylist_spanish",
       "url": "https://easylist-downloads.adblockplus.org/easylistspanish.txt",
       "title": "EasyList Spanish",
-      "descriptions": {"en": "Ads on Spanish sites", "ru": "Реклама на испанских сайтах"},
+      "descriptions": {
+        "en": "Ads on Spanish sites",
+        "ru": "Реклама на испанских сайтах"
+      },
       "category": "Regional",
-      "defaultLanguages": ["es"],
-      "defaultRegions": ["ES", "AR", "BO", "CL", "CO", "CR", "CU", "DO", "EC", "GT", "HN", "MX", "NI", "PA", "PE", "PR", "PY", "SV", "UY", "VE"]
+      "defaultLanguages": [
+        "es"
+      ],
+      "defaultRegions": [
+        "ES",
+        "AR",
+        "BO",
+        "CL",
+        "CO",
+        "CR",
+        "CU",
+        "DO",
+        "EC",
+        "GT",
+        "HN",
+        "MX",
+        "NI",
+        "PA",
+        "PE",
+        "PR",
+        "PY",
+        "SV",
+        "UY",
+        "VE"
+      ]
     },
     {
       "id": "liste_fr",
       "url": "https://easylist-downloads.adblockplus.org/liste_fr.txt",
       "title": "Liste FR",
-      "descriptions": {"en": "Ads on French sites", "ru": "Реклама на французских сайтах"},
+      "descriptions": {
+        "en": "Ads on French sites",
+        "ru": "Реклама на французских сайтах"
+      },
       "category": "Regional",
-      "defaultLanguages": ["fr"],
-      "defaultRegions": ["FR", "BE", "CH", "CA", "LU"]
+      "defaultLanguages": [
+        "fr"
+      ],
+      "defaultRegions": [
+        "FR",
+        "BE",
+        "CH",
+        "CA",
+        "LU"
+      ]
     },
     {
       "id": "japanese_filters",
       "url": "https://easylist-downloads.adblockplus.org/japanese-filters.txt",
       "title": "Japanese Filters",
-      "descriptions": {"en": "Ads on Japanese sites", "ru": "Реклама на японских сайтах"},
+      "descriptions": {
+        "en": "Ads on Japanese sites",
+        "ru": "Реклама на японских сайтах"
+      },
       "category": "Regional",
-      "defaultLanguages": ["ja"],
-      "defaultRegions": ["JP"]
+      "defaultLanguages": [
+        "ja"
+      ],
+      "defaultRegions": [
+        "JP"
+      ]
     },
     {
       "id": "koreanlist",
       "url": "https://easylist-downloads.adblockplus.org/koreanlist.txt",
       "title": "KoreanList",
-      "descriptions": {"en": "Ads on Korean sites", "ru": "Реклама на корейских сайтах"},
+      "descriptions": {
+        "en": "Ads on Korean sites",
+        "ru": "Реклама на корейских сайтах"
+      },
       "category": "Regional",
-      "defaultLanguages": ["ko"],
-      "defaultRegions": ["KR"]
+      "defaultLanguages": [
+        "ko"
+      ],
+      "defaultRegions": [
+        "KR"
+      ]
     },
     {
       "id": "easylist_cookie",
       "url": "https://secure.fanboy.co.nz/fanboy-cookiemonster.txt",
       "title": "EasyList Cookie List",
-      "descriptions": {"en": "Cookie notices", "zh": "Cookie 提示", "ru": "Уведомления о cookie"},
+      "descriptions": {
+        "en": "Cookie notices",
+        "zh": "Cookie 提示",
+        "ru": "Уведомления о cookie"
+      },
       "category": "Annoyances",
       "cosmetic": true
     },
@@ -314,7 +539,11 @@
       "id": "fanboy_annoyance",
       "url": "https://secure.fanboy.co.nz/fanboy-annoyance.txt",
       "title": "Fanboy Annoyances",
-      "descriptions": {"en": "Pop-ups, newsletter prompts and social media buttons", "zh": "弹窗、订阅提示和社交媒体按钮", "ru": "Всплывающие окна, подписки и кнопки соцсетей"},
+      "descriptions": {
+        "en": "Pop-ups, newsletter prompts and social media buttons",
+        "zh": "弹窗、订阅提示和社交媒体按钮",
+        "ru": "Всплывающие окна, подписки и кнопки соцсетей"
+      },
       "category": "Annoyances",
       "cosmetic": true
     }
@@ -322,23 +551,33 @@
   "httpsExclusions": [
     {
       "url": "https://raw.githubusercontent.com/AdguardTeam/HttpsExclusions/master/exclusions/banks.txt",
-      "mirrors": ["https://cdn.jsdelivr.net/gh/AdguardTeam/HttpsExclusions@master/exclusions/banks.txt"]
+      "mirrors": [
+        "https://cdn.jsdelivr.net/gh/AdguardTeam/HttpsExclusions@master/exclusions/banks.txt"
+      ]
     },
     {
       "url": "https://raw.githubusercontent.com/AdguardTeam/HttpsExclusions/master/exclusions/sensitive.txt",
-      "mirrors": ["https://cdn.jsdelivr.net/gh/AdguardTeam/HttpsExclusions@master/exclusions/sensitive.txt"]
+      "mirrors": [
+        "https://cdn.jsdelivr.net/gh/AdguardTeam/HttpsExclusions@master/exclusions/sensitive.txt"
+      ]
     },
     {
       "url": "https://raw.githubusercontent.com/AdguardTeam/HttpsExclusions/master/exclusions/android.txt",
-      "mirrors": ["https://cdn.jsdelivr.net/gh/AdguardTeam/HttpsExclusions@master/exclusions/android.txt"]
+      "mirrors": [
+        "https://cdn.jsdelivr.net/gh/AdguardTeam/HttpsExclusions@master/exclusions/android.txt"
+      ]
     },
     {
       "url": "https://raw.githubusercontent.com/AdguardTeam/HttpsExclusions/master/exclusions/firefox.txt",
-      "mirrors": ["https://cdn.jsdelivr.net/gh/AdguardTeam/HttpsExclusions@master/exclusions/firefox.txt"]
+      "mirrors": [
+        "https://cdn.jsdelivr.net/gh/AdguardTeam/HttpsExclusions@master/exclusions/firefox.txt"
+      ]
     },
     {
       "url": "https://raw.githubusercontent.com/AdguardTeam/HttpsExclusions/master/exclusions/issues.txt",
-      "mirrors": ["https://cdn.jsdelivr.net/gh/AdguardTeam/HttpsExclusions@master/exclusions/issues.txt"]
+      "mirrors": [
+        "https://cdn.jsdelivr.net/gh/AdguardTeam/HttpsExclusions@master/exclusions/issues.txt"
+      ]
     }
   ]
 }
