@@ -191,22 +191,8 @@ internal fun SettingsScreen(
             UpdateRows(data.updateInterval, data.updateOnWifiOnly, choosingInterval, { choosingInterval = it }, onUpdateInterval, onWifiOnly)
             AppListSettingsRows(service, data.showSystemApps, onFilteringScope, onShowSystemApps, onAutoAddNewApps)
             val readContext = state.settingReadContext()
-            DnsSettingsSection(
-                config = service.dnsConfig,
-                busy = service.busy,
-                onOpen = onOpenDns,
-                proxyConfig = service.proxyConfig.takeIf { usesVpn },
-                onOpenProxy = { activeSheet = SettingsSheet.Proxy },
-                readContext = readContext,
-            )
-            PrivacySettingsSection(
-                stealth = service.stealthConfig,
-                userscripts = service.userscripts,
-                busy = service.busy,
-                onOpenStealth = onOpenStealth,
-                onOpenUserscripts = onOpenUserscripts,
-                readContext = readContext,
-            )
+            DnsSettingsSection(service.dnsConfig, service.busy, onOpenDns, service.proxyConfig.takeIf { usesVpn }, { activeSheet = SettingsSheet.Proxy }, readContext)
+            PrivacySettingsSection(service.stealthConfig, service.userscripts, service.busy, onOpenStealth, onOpenUserscripts, readContext)
             if (!usesVpn) {
                 RootHttpsRows(service, onUrlFiltering, onCosmetic, openCosmeticSecurity)
                 ModuleService(state, rootActions) { activeSheet = SettingsSheet.Pinned }
