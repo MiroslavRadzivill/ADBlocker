@@ -572,5 +572,5 @@ and license materials distributed with releases.
 ---
 
 <div align="center">
-<sub>If this fork is useful to you, consider supporting it with a star ⭐ — and star upstream <a href="https://github.com/lihenggui/ADBlocker">lihenggui/ADBlocker</a> too.</sub>
+<sub>If this build helps you, consider supporting it with a star ⭐</sub>
 </div>
