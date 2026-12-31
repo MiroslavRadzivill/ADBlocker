@@ -568,3 +568,9 @@ project under MIT in its
 [`package.json`](https://github.com/AdguardTeam/HttpsExclusions/blob/master/package.json).
 See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for upstream attributions
 and license materials distributed with releases.
+
+---
+
+<div align="center">
+<sub>If this fork is useful to you, consider supporting it with a star ⭐ — and star upstream <a href="https://github.com/lihenggui/ADBlocker">lihenggui/ADBlocker</a> too.</sub>
+</div>
