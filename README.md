@@ -4,6 +4,8 @@
 [![Release](https://img.shields.io/github/v/release/MiroslavRadzivill/ADBlocker?label=Fork%20Release)](https://github.com/MiroslavRadzivill/ADBlocker/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/MiroslavRadzivill/ADBlocker/total?label=Downloads)](https://github.com/MiroslavRadzivill/ADBlocker/releases/latest)
 
+<a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/MiroslavRadzivill/ADBlocker"><img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" height="44" alt="Get it on Obtainium" /></a>
+
 English | [简体中文](README.zh-CN.md) | [Русский](README.ru.md)
 
 > **Fork (`MiroslavRadzivill/ADBlocker`) — [Download latest release](https://github.com/MiroslavRadzivill/ADBlocker/releases/latest)**
